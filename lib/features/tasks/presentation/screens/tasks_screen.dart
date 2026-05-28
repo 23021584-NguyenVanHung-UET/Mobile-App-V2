@@ -1,5 +1,3 @@
-import 'dart:ui';
-
 import 'package:flutter/material.dart';
 import 'package:go_router/go_router.dart';
 
@@ -7,138 +5,211 @@ import '../../../../app/router/route_names.dart';
 import '../../../../shared/widgets/v2_bottom_navbar.dart';
 import '../../../../shared/widgets/v2_glass_card.dart';
 
-// ─── Enums & Data ──────────────────────────────────────────────────────
+// ── Data model ───────────────────────────────────────────────────────
 
-enum _TaskStatus { todo, inProgress, review }
+enum TaskPriority { p1, p2, p3 }
 
-enum _Severity { critical, high, medium, low }
+enum TaskWorkflow { open, inProgress, resolved }
 
-class _TaskData {
+class TaskItem {
   final String id;
-  final _TaskStatus status;
-  final _Severity severity;
+  final TaskPriority priority;
+  final TaskWorkflow workflow;
   final String title;
-  final String elapsed;
-  final int progress;
-  final int total;
-  final bool breachWarning;
+  final String source;
+  final String assignee;
+  final String assigneeInitials;
+  final String slaRemaining;
+  final double slaPct;
+  final bool isOverdue;
+  final String slaTarget;
+  final String deadline;
+  final String description;
+  final List<(String, bool)> checklist;
 
-  const _TaskData({
+  const TaskItem({
     required this.id,
-    required this.status,
-    required this.severity,
+    required this.priority,
+    required this.workflow,
     required this.title,
-    required this.elapsed,
-    required this.progress,
-    required this.total,
-    this.breachWarning = false,
+    required this.source,
+    required this.assignee,
+    required this.assigneeInitials,
+    required this.slaRemaining,
+    required this.slaPct,
+    this.isOverdue = false,
+    required this.slaTarget,
+    required this.deadline,
+    required this.description,
+    required this.checklist,
   });
 }
 
-Color _severityColor(_Severity s) => switch (s) {
-      _Severity.critical => const Color(0xFFFF2D55),
-      _Severity.high => const Color(0xFFFF6B35),
-      _Severity.medium => const Color(0xFFFFB020),
-      _Severity.low => const Color(0xFF00C896),
+Color priorityColor(TaskPriority p) => switch (p) {
+      TaskPriority.p1 => const Color(0xFFFF2D55),
+      TaskPriority.p2 => const Color(0xFFFF6B35),
+      TaskPriority.p3 => const Color(0xFFFFA800),
     };
 
-String _severityLabel(_Severity s) => switch (s) {
-      _Severity.critical => 'P1',
-      _Severity.high => 'P2',
-      _Severity.medium => 'P3',
-      _Severity.low => 'P4',
+String priorityLabel(TaskPriority p) => switch (p) {
+      TaskPriority.p1 => 'P1',
+      TaskPriority.p2 => 'P2',
+      TaskPriority.p3 => 'P3',
     };
 
-Color _statusColor(_TaskStatus s) => switch (s) {
-      _TaskStatus.todo => const Color(0xFF8B95FF),
-      _TaskStatus.inProgress => const Color(0xFFFFB020),
-      _TaskStatus.review => const Color(0xFF00C896),
+Color workflowColor(TaskWorkflow w) => switch (w) {
+      TaskWorkflow.open => const Color(0xFF8B95FF),
+      TaskWorkflow.inProgress => const Color(0xFFFFA800),
+      TaskWorkflow.resolved => const Color(0xFF00C896),
     };
 
-String _statusLabel(_TaskStatus s) => switch (s) {
-      _TaskStatus.todo => 'To Do',
-      _TaskStatus.inProgress => 'Active',
-      _TaskStatus.review => 'Review',
+String workflowLabel(TaskWorkflow w) => switch (w) {
+      TaskWorkflow.open => 'Open',
+      TaskWorkflow.inProgress => 'In Progress',
+      TaskWorkflow.resolved => 'Resolved',
     };
 
-const _tasks = <_TaskData>[
-  _TaskData(
-    id: 'T-001',
-    status: _TaskStatus.inProgress,
-    severity: _Severity.critical,
-    title: 'Brute-force on VPN gateway',
-    elapsed: '2h 15m',
-    progress: 3,
-    total: 5,
-    breachWarning: true,
+const mockTasks = <TaskItem>[
+  TaskItem(
+    id: 'INC-4021',
+    priority: TaskPriority.p1,
+    workflow: TaskWorkflow.inProgress,
+    title: 'Ransomware containment — HOST-DC-01',
+    source: 'Cortex XSOAR',
+    assignee: 'Tuan Nguyen',
+    assigneeInitials: 'TN',
+    slaRemaining: '1h 22m left',
+    slaPct: 0.72,
+    slaTarget: 'Response: 1h / Resolution: 4h',
+    deadline: 'May 28, 2026 · 16:30 UTC',
+    description:
+        'Endpoint HOST-DC-01 triggered ransomware detection. Cobalt Strike '
+        'beacon confirmed. Isolate endpoint, collect memory dump, block C2 '
+        'IP at firewall, notify CISO.',
+    checklist: [
+      ('Isolate endpoint via EDR', true),
+      ('Collect memory dump', true),
+      ('Block C2 IP at firewall', false),
+      ('Notify CISO and stakeholders', false),
+      ('Document initial findings', false),
+    ],
   ),
-  _TaskData(
-    id: 'T-002',
-    status: _TaskStatus.todo,
-    severity: _Severity.high,
-    title: 'Suspicious outbound traffic',
-    elapsed: '45m',
-    progress: 0,
-    total: 4,
-    breachWarning: true,
+  TaskItem(
+    id: 'INC-4019',
+    priority: TaskPriority.p1,
+    workflow: TaskWorkflow.open,
+    title: 'Brute force SSH — 1,200 attempts on VPN GW',
+    source: 'PagerDuty',
+    assignee: 'Hoang Le',
+    assigneeInitials: 'HL',
+    slaRemaining: 'Overdue 32m',
+    slaPct: 1.0,
+    isOverdue: true,
+    slaTarget: 'Response: 30m / Resolution: 2h',
+    deadline: 'May 28, 2026 · 14:45 UTC',
+    description:
+        'PagerDuty alert triggered from SIEM correlation rule. Source IP '
+        '192.168.1.50 performing SSH brute force against VPN gateway. '
+        'Investigate source, block IP, verify no successful auth.',
+    checklist: [
+      ('Verify source IP and geolocation', false),
+      ('Block IP at perimeter firewall', false),
+      ('Check for successful logins', false),
+      ('Reset affected credentials', false),
+    ],
   ),
-  _TaskData(
-    id: 'T-003',
-    status: _TaskStatus.review,
-    severity: _Severity.medium,
-    title: 'Firewall rules update',
-    elapsed: '1h 30m',
-    progress: 4,
-    total: 4,
+  TaskItem(
+    id: 'INC-4018',
+    priority: TaskPriority.p2,
+    workflow: TaskWorkflow.inProgress,
+    title: 'Suspicious DNS tunneling investigation',
+    source: 'Cortex XSOAR',
+    assignee: 'Tuan Nguyen',
+    assigneeInitials: 'TN',
+    slaRemaining: '5h 40m left',
+    slaPct: 0.41,
+    slaTarget: 'Response: 2h / Resolution: 12h',
+    deadline: 'May 28, 2026 · 21:00 UTC',
+    description:
+        'DNS exfiltration pattern detected from 10.0.3.18. High volume of '
+        'TXT record queries to suspicious domain. Analyze DNS logs, check '
+        'endpoint for malware, block domain.',
+    checklist: [
+      ('Analyze DNS query logs', true),
+      ('Identify affected endpoints', true),
+      ('Block suspicious domain', false),
+      ('Run malware scan on endpoint', false),
+      ('Verify no data exfiltration', false),
+      ('Update threat intel feed', false),
+    ],
   ),
-  _TaskData(
-    id: 'T-004',
-    status: _TaskStatus.todo,
-    severity: _Severity.low,
-    title: 'IR runbook updates',
-    elapsed: '15m',
-    progress: 1,
-    total: 3,
+  TaskItem(
+    id: 'INC-4015',
+    priority: TaskPriority.p2,
+    workflow: TaskWorkflow.open,
+    title: 'WAF SQL injection rule tuning',
+    source: 'PagerDuty',
+    assignee: 'Minh Pham',
+    assigneeInitials: 'MP',
+    slaRemaining: '3h 10m left',
+    slaPct: 0.58,
+    slaTarget: 'Response: 2h / Resolution: 8h',
+    deadline: 'May 28, 2026 · 18:30 UTC',
+    description:
+        'High volume of SQL injection attempts blocked by WAF on /api/auth. '
+        'Tune rules to reduce false positives while maintaining protection.',
+    checklist: [
+      ('Review WAF logs for pattern', false),
+      ('Update SQL injection rules', false),
+      ('Test with known payloads', false),
+    ],
   ),
-  _TaskData(
-    id: 'T-005',
-    status: _TaskStatus.inProgress,
-    severity: _Severity.high,
-    title: 'Malware sample analysis',
-    elapsed: '1h 05m',
-    progress: 2,
-    total: 6,
+  TaskItem(
+    id: 'INC-4012',
+    priority: TaskPriority.p3,
+    workflow: TaskWorkflow.inProgress,
+    title: 'Firewall rule cleanup — quarterly review',
+    source: 'Cortex XSOAR',
+    assignee: 'Hoang Le',
+    assigneeInitials: 'HL',
+    slaRemaining: '2d 4h left',
+    slaPct: 0.18,
+    slaTarget: 'Resolution: 72h',
+    deadline: 'May 30, 2026 · 17:00 UTC',
+    description:
+        'Quarterly firewall rule audit. Remove deprecated rules, update '
+        'documentation, verify compliance with security policy.',
+    checklist: [
+      ('Export current ruleset', true),
+      ('Identify unused rules', true),
+      ('Remove deprecated rules', false),
+      ('Update documentation', false),
+      ('Verify compliance', false),
+    ],
   ),
-  _TaskData(
-    id: 'T-006',
-    status: _TaskStatus.review,
-    severity: _Severity.medium,
-    title: 'PAM policy validation',
-    elapsed: '3h 20m',
-    progress: 3,
-    total: 3,
-  ),
-  _TaskData(
-    id: 'T-007',
-    status: _TaskStatus.todo,
-    severity: _Severity.high,
-    title: 'NIPS alert spike triage',
-    elapsed: '20m',
-    progress: 0,
-    total: 4,
-  ),
-  _TaskData(
-    id: 'T-008',
-    status: _TaskStatus.review,
-    severity: _Severity.critical,
-    title: 'Endpoint containment verify',
-    elapsed: '4h 10m',
-    progress: 5,
-    total: 5,
+  TaskItem(
+    id: 'INC-4010',
+    priority: TaskPriority.p2,
+    workflow: TaskWorkflow.resolved,
+    title: 'Endpoint containment verification',
+    source: 'Cortex XSOAR',
+    assignee: 'Tuan Nguyen',
+    assigneeInitials: 'TN',
+    slaRemaining: 'Completed',
+    slaPct: 0.65,
+    slaTarget: 'Response: 1h / Resolution: 4h',
+    deadline: 'May 28, 2026 · 12:00 UTC',
+    description: 'Verify endpoint isolation after malware detection.',
+    checklist: [
+      ('Verify EDR isolation status', true),
+      ('Confirm network disconnect', true),
+      ('Collect forensic artifacts', true),
+      ('Document and close', true),
+    ],
   ),
 ];
 
-// ─── Screen ────────────────────────────────────────────────────────────
+// ── Screen ───────────────────────────────────────────────────────────
 
 class TasksScreen extends StatefulWidget {
   const TasksScreen({super.key});
@@ -152,6 +223,7 @@ class _TasksScreenState extends State<TasksScreen>
   static const _cyan = Color(0xFF00D4FF);
   static const _blue = Color(0xFF1E5EFF);
 
+  final _filters = ['All', 'My Tasks', 'Overdue', 'Breaching'];
   int _activeFilter = 0;
 
   late final AnimationController _blobA;
@@ -164,7 +236,6 @@ class _TasksScreenState extends State<TasksScreen>
   @override
   void initState() {
     super.initState();
-
     _blobA = AnimationController(
         vsync: this, duration: const Duration(milliseconds: 4200))
       ..repeat(reverse: true);
@@ -174,7 +245,6 @@ class _TasksScreenState extends State<TasksScreen>
     _blobC = AnimationController(
         vsync: this, duration: const Duration(milliseconds: 3600))
       ..repeat(reverse: true);
-
     _contentCtrl = AnimationController(
         vsync: this, duration: const Duration(milliseconds: 800))
       ..forward();
@@ -193,14 +263,30 @@ class _TasksScreenState extends State<TasksScreen>
     super.dispose();
   }
 
-  List<_TaskData> get _filteredTasks {
-    if (_activeFilter == 0) return _tasks;
-    final status = [
-      _TaskStatus.todo,
-      _TaskStatus.inProgress,
-      _TaskStatus.review,
-    ][_activeFilter - 1];
-    return _tasks.where((t) => t.status == status).toList();
+  int get _openCount =>
+      mockTasks.where((t) => t.workflow != TaskWorkflow.resolved).length;
+
+  int get _breachCount =>
+      mockTasks.where((t) => t.isOverdue || t.slaPct >= 0.80).length;
+
+  List<TaskItem> get _filtered {
+    var list = List<TaskItem>.from(mockTasks);
+    switch (_activeFilter) {
+      case 1:
+        list = list.where((t) => t.assigneeInitials == 'TN').toList();
+      case 2:
+        list = list.where((t) => t.isOverdue).toList();
+      case 3:
+        list = list
+            .where((t) => t.slaPct >= 0.80 && !t.isOverdue)
+            .toList();
+    }
+    list.sort((a, b) {
+      if (a.isOverdue && !b.isOverdue) return -1;
+      if (!a.isOverdue && b.isOverdue) return 1;
+      return b.slaPct.compareTo(a.slaPct);
+    });
+    return list;
   }
 
   @override
@@ -217,15 +303,15 @@ class _TasksScreenState extends State<TasksScreen>
                 child: SlideTransition(position: _contentSlide, child: child),
               ),
               child: Column(
-                crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
                   const SizedBox(height: 8),
-                  _buildHeader(),
-                  const SizedBox(height: 16),
-                  _buildSlaWarning(),
-                  const SizedBox(height: 16),
-                  _buildFilterChips(),
-                  const SizedBox(height: 12),
+                  _buildTopBar(),
+                  const SizedBox(height: 14),
+                  Padding(
+                    padding: const EdgeInsets.symmetric(horizontal: 20),
+                    child: _buildFilterPills(),
+                  ),
+                  const SizedBox(height: 14),
                   Expanded(child: _buildTaskList()),
                 ],
               ),
@@ -241,6 +327,8 @@ class _TasksScreenState extends State<TasksScreen>
                 initialIcon: 2,
                 onIconChanged: (index) {
                   if (index == 0) context.go(RoutePaths.home);
+                  if (index == 1) context.go(RoutePaths.alerts);
+                  if (index == 3) context.go(RoutePaths.aiSessions);
                 },
               ),
             ),
@@ -303,237 +391,120 @@ class _TasksScreenState extends State<TasksScreen>
     );
   }
 
-  // ── Header ─────────────────────────────────────────────────────────
+  // ── Top Bar ────────────────────────────────────────────────────────
 
-  Widget _buildHeader() {
+  Widget _buildTopBar() {
     return Padding(
-      padding: const EdgeInsets.symmetric(horizontal: 24),
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.start,
+      padding: const EdgeInsets.symmetric(horizontal: 20),
+      child: Row(
         children: [
-          Row(
-            children: [
-              Container(
-                padding:
-                    const EdgeInsets.symmetric(horizontal: 10, vertical: 5),
-                decoration: BoxDecoration(
-                  borderRadius: BorderRadius.circular(999),
-                  color: _blue.withValues(alpha: 0.12),
-                  border: Border.all(color: _blue.withValues(alpha: 0.25)),
-                ),
-                child: Text(
-                  'SOAR · PagerDuty',
-                  style: TextStyle(
-                    fontSize: 10,
-                    fontWeight: FontWeight.w600,
-                    color: _cyan.withValues(alpha: 0.8),
-                    letterSpacing: 0.8,
-                  ),
-                ),
-              ),
-              const Spacer(),
-              V2GlassCard(
-                borderRadius: 12,
-                child: SizedBox(
-                  width: 40,
-                  height: 40,
-                  child: Icon(Icons.search_rounded,
-                      color: Colors.white.withValues(alpha: 0.6), size: 20),
-                ),
-              ),
-            ],
+          const Text(
+            'Tasks',
+            style: TextStyle(
+              fontSize: 22,
+              fontWeight: FontWeight.w800,
+              color: Colors.white,
+            ),
           ),
-          const SizedBox(height: 14),
-          ShaderMask(
-            shaderCallback: (bounds) => const LinearGradient(
-              begin: Alignment(-0.8, 0),
-              end: Alignment(1.0, 0),
-              colors: [Colors.white, Color(0xFF93C5FD)],
-            ).createShader(bounds),
-            child: const Text(
-              'Tasks',
-              style: TextStyle(
-                fontSize: 26,
-                fontWeight: FontWeight.w600,
-                color: Colors.white,
-                letterSpacing: -0.3,
+          const SizedBox(width: 10),
+          Container(
+            padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 3),
+            decoration: BoxDecoration(
+              borderRadius: BorderRadius.circular(10),
+              color: _blue.withValues(alpha: 0.20),
+            ),
+            child: Text(
+              '$_openCount open',
+              style: const TextStyle(
+                fontSize: 11,
+                fontWeight: FontWeight.w700,
+                color: Color(0xFF93C5FD),
               ),
             ),
           ),
-          const SizedBox(height: 4),
-          Text(
-            '${_tasks.length} active · ${_tasks.where((t) => t.breachWarning).length} at risk',
-            style: TextStyle(
-                fontSize: 12, color: Colors.white.withValues(alpha: 0.35)),
+          if (_breachCount > 0) ...[
+            const SizedBox(width: 6),
+            Container(
+              padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 3),
+              decoration: BoxDecoration(
+                borderRadius: BorderRadius.circular(10),
+                color: const Color(0xFFFF2D55).withValues(alpha: 0.20),
+              ),
+              child: Row(
+                mainAxisSize: MainAxisSize.min,
+                children: [
+                  const Icon(Icons.schedule_rounded,
+                      size: 11, color: Color(0xFFFF7A8A)),
+                  const SizedBox(width: 4),
+                  Text(
+                    '$_breachCount SLA',
+                    style: const TextStyle(
+                      fontSize: 11,
+                      fontWeight: FontWeight.w700,
+                      color: Color(0xFFFF7A8A),
+                    ),
+                  ),
+                ],
+              ),
+            ),
+          ],
+          const Spacer(),
+          V2GlassCard(
+            borderRadius: 11,
+            child: SizedBox(
+              width: 38,
+              height: 38,
+              child: Icon(Icons.sort_rounded,
+                  color: Colors.white.withValues(alpha: 0.6), size: 18),
+            ),
           ),
         ],
       ),
     );
   }
 
-  // ── SLA Warning ────────────────────────────────────────────────────
+  // ── Filter Pills ───────────────────────────────────────────────────
 
-  Widget _buildSlaWarning() {
-    final breachCount = _tasks.where((t) => t.breachWarning).length;
-    if (breachCount == 0) return const SizedBox.shrink();
-
-    return Padding(
-      padding: const EdgeInsets.symmetric(horizontal: 24),
-      child: V2GlassCard(
-        glowColor: const Color(0xFFFF2D55),
-        padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 14),
-        child: Row(
-          children: [
-            Container(
-              width: 38,
-              height: 38,
-              decoration: BoxDecoration(
-                shape: BoxShape.circle,
-                color: const Color(0xFFFF2D55).withValues(alpha: 0.18),
-              ),
-              child: const Icon(Icons.schedule_rounded,
-                  color: Color(0xFFFF7A8A), size: 18),
-            ),
-            const SizedBox(width: 12),
-            Expanded(
-              child: Column(
-                crossAxisAlignment: CrossAxisAlignment.start,
-                children: [
-                  Text(
-                    '$breachCount SLA at risk',
-                    style: const TextStyle(
-                      fontSize: 14,
-                      fontWeight: FontWeight.w600,
-                      color: Color(0xFFFF7A8A),
-                    ),
-                  ),
-                  const SizedBox(height: 2),
-                  Text(
-                    'Near deadline',
-                    style: TextStyle(
-                      fontSize: 11,
-                      color: Colors.white.withValues(alpha: 0.35),
-                    ),
-                  ),
-                ],
-              ),
-            ),
-            Container(
-              padding:
-                  const EdgeInsets.symmetric(horizontal: 12, vertical: 6),
-              decoration: BoxDecoration(
-                borderRadius: BorderRadius.circular(999),
-                color: const Color(0xFFFF2D55).withValues(alpha: 0.18),
-                border: Border.all(
-                    color: const Color(0xFFFF2D55).withValues(alpha: 0.3)),
-              ),
-              child: const Text(
-                'View',
-                style: TextStyle(
-                  fontSize: 11,
-                  fontWeight: FontWeight.w600,
-                  color: Color(0xFFFF7A8A),
-                ),
-              ),
-            ),
-          ],
-        ),
-      ),
-    );
-  }
-
-  // ── Filter Chips ───────────────────────────────────────────────────
-
-  Widget _buildFilterChips() {
-    final filters = <(String, int, Color)>[
-      ('All', _tasks.length, Colors.white),
-      (
-        'To Do',
-        _tasks.where((t) => t.status == _TaskStatus.todo).length,
-        _statusColor(_TaskStatus.todo)
-      ),
-      (
-        'Active',
-        _tasks.where((t) => t.status == _TaskStatus.inProgress).length,
-        _statusColor(_TaskStatus.inProgress)
-      ),
-      (
-        'Review',
-        _tasks.where((t) => t.status == _TaskStatus.review).length,
-        _statusColor(_TaskStatus.review)
-      ),
-    ];
-
+  Widget _buildFilterPills() {
     return SizedBox(
-      height: 38,
+      height: 34,
       child: ListView.separated(
         scrollDirection: Axis.horizontal,
-        padding: const EdgeInsets.symmetric(horizontal: 24),
-        itemCount: filters.length,
+        itemCount: _filters.length,
         separatorBuilder: (_, _) => const SizedBox(width: 8),
-        itemBuilder: (context, index) {
-          final (label, count, dotColor) = filters[index];
-          final active = _activeFilter == index;
+        itemBuilder: (_, i) {
+          final label = _filters[i];
+          final selected = _activeFilter == i;
+          final color = i == 2
+              ? const Color(0xFFFF2D55)
+              : i == 3
+                  ? const Color(0xFFFFA800)
+                  : _cyan;
           return GestureDetector(
-            onTap: () => setState(() => _activeFilter = index),
-            child: ClipRRect(
-              borderRadius: BorderRadius.circular(999),
-              child: BackdropFilter(
-                filter: ImageFilter.blur(sigmaX: 20, sigmaY: 20),
-                child: AnimatedContainer(
-                  duration: const Duration(milliseconds: 200),
-                  padding:
-                      const EdgeInsets.symmetric(horizontal: 14, vertical: 8),
-                  decoration: BoxDecoration(
-                    borderRadius: BorderRadius.circular(999),
-                    gradient: active
-                        ? LinearGradient(
-                            begin: Alignment.topLeft,
-                            end: Alignment.bottomRight,
-                            colors: [
-                              Colors.white.withValues(alpha: 0.30),
-                              _blue.withValues(alpha: 0.18),
-                            ],
-                          )
-                        : LinearGradient(
-                            begin: Alignment.topLeft,
-                            end: Alignment.bottomRight,
-                            colors: [
-                              Colors.white.withValues(alpha: 0.12),
-                              Colors.white.withValues(alpha: 0.04),
-                            ],
-                          ),
-                    border: Border.all(
-                      color: active
-                          ? Colors.white.withValues(alpha: 0.30)
-                          : Colors.white.withValues(alpha: 0.10),
-                    ),
-                  ),
-                  child: Row(
-                    mainAxisSize: MainAxisSize.min,
-                    children: [
-                      Container(
-                        width: 7,
-                        height: 7,
-                        decoration: BoxDecoration(
-                          shape: BoxShape.circle,
-                          color:
-                              dotColor.withValues(alpha: active ? 1.0 : 0.5),
-                        ),
-                      ),
-                      const SizedBox(width: 6),
-                      Text(
-                        '$label $count',
-                        style: TextStyle(
-                          fontSize: 12,
-                          fontWeight:
-                              active ? FontWeight.w600 : FontWeight.w400,
-                          color: active
-                              ? Colors.white
-                              : Colors.white.withValues(alpha: 0.5),
-                        ),
-                      ),
-                    ],
+            onTap: () => setState(() => _activeFilter = i),
+            child: AnimatedContainer(
+              duration: const Duration(milliseconds: 200),
+              padding: const EdgeInsets.symmetric(horizontal: 14),
+              decoration: BoxDecoration(
+                borderRadius: BorderRadius.circular(17),
+                color: selected
+                    ? color.withValues(alpha: 0.20)
+                    : Colors.white.withValues(alpha: 0.05),
+                border: Border.all(
+                  color: selected
+                      ? color.withValues(alpha: 0.40)
+                      : Colors.white.withValues(alpha: 0.08),
+                ),
+              ),
+              child: Center(
+                child: Text(
+                  label,
+                  style: TextStyle(
+                    fontSize: 12,
+                    fontWeight: selected ? FontWeight.w700 : FontWeight.w500,
+                    color: selected
+                        ? color
+                        : Colors.white.withValues(alpha: 0.45),
                   ),
                 ),
               ),
@@ -547,133 +518,199 @@ class _TasksScreenState extends State<TasksScreen>
   // ── Task List ──────────────────────────────────────────────────────
 
   Widget _buildTaskList() {
-    final tasks = _filteredTasks;
-    return ListView.separated(
-      padding: const EdgeInsets.fromLTRB(24, 4, 24, 100),
+    final tasks = _filtered;
+    if (tasks.isEmpty) {
+      return Center(
+        child: Text(
+          'No tasks matching filter',
+          style: TextStyle(
+            fontSize: 13,
+            color: Colors.white.withValues(alpha: 0.25),
+          ),
+        ),
+      );
+    }
+
+    return ListView.builder(
+      padding: const EdgeInsets.fromLTRB(20, 0, 20, 100),
+      physics: const BouncingScrollPhysics(),
       itemCount: tasks.length,
-      separatorBuilder: (_, _) => const SizedBox(height: 12),
-      itemBuilder: (context, index) => _buildTaskCard(tasks[index]),
+      itemBuilder: (_, i) => Padding(
+        padding: const EdgeInsets.only(bottom: 10),
+        child: _buildTaskCard(tasks[i]),
+      ),
     );
   }
 
-  Widget _buildTaskCard(_TaskData task) {
-    final sevColor = _severityColor(task.severity);
-    final statColor = _statusColor(task.status);
-    final progressFraction =
-        task.total > 0 ? task.progress / task.total : 0.0;
+  Widget _buildTaskCard(TaskItem task) {
+    final pColor = priorityColor(task.priority);
+    final wColor = workflowColor(task.workflow);
+    final slaColor = task.isOverdue
+        ? const Color(0xFFFF2D55)
+        : task.slaPct >= 0.80
+            ? const Color(0xFFFFA800)
+            : const Color(0xFF00C896);
+    final checkedCount = task.checklist.where((c) => c.$2).length;
 
-    return V2GlassCard(
-      glowColor: sevColor,
-      child: IntrinsicHeight(
-        child: Row(
-          children: [
-            Container(
-              width: 3.5,
-              decoration: BoxDecoration(
-                color: sevColor,
-                borderRadius: const BorderRadius.only(
-                  topLeft: Radius.circular(24),
-                  bottomLeft: Radius.circular(24),
-                ),
-                boxShadow: [
-                  BoxShadow(
-                    color: sevColor.withValues(alpha: 0.4),
-                    blurRadius: 8,
+    return GestureDetector(
+      onTap: () => context.push(RoutePaths.taskDetail, extra: task),
+      child: V2GlassCard(
+        child: IntrinsicHeight(
+          child: Row(
+            children: [
+              Container(
+                width: 3.5,
+                decoration: BoxDecoration(
+                  color: pColor,
+                  borderRadius: const BorderRadius.only(
+                    topLeft: Radius.circular(22),
+                    bottomLeft: Radius.circular(22),
                   ),
-                ],
-              ),
-            ),
-            Expanded(
-              child: Padding(
-                padding: const EdgeInsets.all(14),
-                child: Column(
-                  crossAxisAlignment: CrossAxisAlignment.start,
-                  children: [
-                    Row(
-                      children: [
-                        _buildBadge(_statusLabel(task.status), statColor),
-                        const SizedBox(width: 6),
-                        _buildBadge(_severityLabel(task.severity), sevColor),
-                        if (task.breachWarning) ...[
-                          const SizedBox(width: 6),
-                          Icon(Icons.warning_amber_rounded,
-                              size: 14,
-                              color: const Color(0xFFFF2D55)
-                                  .withValues(alpha: 0.7)),
-                        ],
-                        const Spacer(),
-                        Text(
-                          task.elapsed,
-                          style: TextStyle(
-                            fontSize: 11,
-                            color: Colors.white.withValues(alpha: 0.40),
-                          ),
-                        ),
-                      ],
-                    ),
-                    const SizedBox(height: 10),
-                    Text(
-                      task.title,
-                      style: const TextStyle(
-                        fontSize: 14,
-                        fontWeight: FontWeight.w600,
-                        color: Colors.white,
-                        height: 1.3,
-                      ),
-                    ),
-                    const SizedBox(height: 12),
-                    Row(
-                      children: [
-                        Expanded(
-                          child: ClipRRect(
-                            borderRadius: BorderRadius.circular(4),
-                            child: LinearProgressIndicator(
-                              value: progressFraction,
-                              minHeight: 4,
-                              backgroundColor:
-                                  Colors.white.withValues(alpha: 0.08),
-                              valueColor: AlwaysStoppedAnimation<Color>(
-                                progressFraction >= 1.0
-                                    ? const Color(0xFF00C896)
-                                    : _cyan.withValues(alpha: 0.7),
-                              ),
-                            ),
-                          ),
-                        ),
-                        const SizedBox(width: 10),
-                        Text(
-                          '${task.progress}/${task.total}',
-                          style: TextStyle(
-                            fontSize: 11,
-                            fontWeight: FontWeight.w500,
-                            color: Colors.white.withValues(alpha: 0.45),
-                          ),
-                        ),
-                      ],
+                  boxShadow: [
+                    BoxShadow(
+                      color: pColor.withValues(alpha: 0.4),
+                      blurRadius: 6,
                     ),
                   ],
                 ),
               ),
-            ),
-          ],
+              Expanded(
+                child: Padding(
+                  padding: const EdgeInsets.all(14),
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      // Row 1: badges + assignee
+                      Row(
+                        children: [
+                          _badge(priorityLabel(task.priority), pColor),
+                          const SizedBox(width: 6),
+                          _badge(workflowLabel(task.workflow), wColor),
+                          const SizedBox(width: 6),
+                          Text(
+                            task.source,
+                            style: TextStyle(
+                              fontSize: 10,
+                              color: Colors.white.withValues(alpha: 0.30),
+                            ),
+                          ),
+                          const Spacer(),
+                          Container(
+                            width: 24,
+                            height: 24,
+                            decoration: BoxDecoration(
+                              shape: BoxShape.circle,
+                              color: _blue.withValues(alpha: 0.20),
+                              border: Border.all(
+                                  color: _blue.withValues(alpha: 0.30)),
+                            ),
+                            child: Center(
+                              child: Text(
+                                task.assigneeInitials,
+                                style: const TextStyle(
+                                  fontSize: 8,
+                                  fontWeight: FontWeight.w800,
+                                  color: Colors.white,
+                                ),
+                              ),
+                            ),
+                          ),
+                        ],
+                      ),
+                      const SizedBox(height: 10),
+                      // Row 2: title
+                      Text(
+                        task.title,
+                        style: const TextStyle(
+                          fontSize: 14,
+                          fontWeight: FontWeight.w600,
+                          color: Colors.white,
+                          height: 1.3,
+                        ),
+                        maxLines: 2,
+                        overflow: TextOverflow.ellipsis,
+                      ),
+                      const SizedBox(height: 10),
+                      // Row 3: SLA countdown + checklist progress
+                      Row(
+                        children: [
+                          Icon(Icons.schedule_rounded,
+                              size: 13, color: slaColor),
+                          const SizedBox(width: 5),
+                          Expanded(
+                            child: Text(
+                              task.slaRemaining,
+                              style: TextStyle(
+                                fontSize: 12,
+                                fontWeight: FontWeight.w700,
+                                color: slaColor,
+                              ),
+                            ),
+                          ),
+                          Text(
+                            '$checkedCount/${task.checklist.length}',
+                            style: TextStyle(
+                              fontSize: 11,
+                              color: Colors.white.withValues(alpha: 0.35),
+                            ),
+                          ),
+                        ],
+                      ),
+                      const SizedBox(height: 6),
+                      // SLA progress bar
+                      ClipRRect(
+                        borderRadius: BorderRadius.circular(3),
+                        child: SizedBox(
+                          height: 4,
+                          child: Stack(
+                            children: [
+                              Container(
+                                color: Colors.white.withValues(alpha: 0.06),
+                              ),
+                              FractionallySizedBox(
+                                widthFactor: task.slaPct.clamp(0.0, 1.0),
+                                child: Container(
+                                  decoration: BoxDecoration(
+                                    borderRadius: BorderRadius.circular(3),
+                                    color: slaColor,
+                                    boxShadow: [
+                                      BoxShadow(
+                                        color:
+                                            slaColor.withValues(alpha: 0.4),
+                                        blurRadius: 4,
+                                      ),
+                                    ],
+                                  ),
+                                ),
+                              ),
+                            ],
+                          ),
+                        ),
+                      ),
+                    ],
+                  ),
+                ),
+              ),
+            ],
+          ),
         ),
       ),
     );
   }
 
-  Widget _buildBadge(String label, Color color) {
+  Widget _badge(String label, Color color) {
     return Container(
-      padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 3),
+      padding: const EdgeInsets.symmetric(horizontal: 7, vertical: 2),
       decoration: BoxDecoration(
-        borderRadius: BorderRadius.circular(8),
+        borderRadius: BorderRadius.circular(6),
         color: color.withValues(alpha: 0.18),
         border: Border.all(color: color.withValues(alpha: 0.30)),
       ),
       child: Text(
         label,
         style: TextStyle(
-          fontSize: 10,
-          fontWeight: FontWeight.w600,
+          fontSize: 9,
+          fontWeight: FontWeight.w700,
           color: color,
         ),
       ),

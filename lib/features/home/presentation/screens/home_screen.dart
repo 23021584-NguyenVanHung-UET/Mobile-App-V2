@@ -16,30 +16,6 @@ class _HomeScreenState extends State<HomeScreen> with TickerProviderStateMixin {
   static const _cyan = Color(0xFF00D4FF);
   static const _blue = Color(0xFF1E5EFF);
 
-  final List<Map<String, String>> _incidents = [
-    {
-      'id': '1',
-      'level': 'CRITICAL',
-      'title': 'Brute Force Detected',
-      'source': '192.168.1.50',
-      'time': '2m',
-    },
-    {
-      'id': '2',
-      'level': 'WARNING',
-      'title': 'Suspicious PowerShell',
-      'source': 'Host-04',
-      'time': '5m',
-    },
-    {
-      'id': '3',
-      'level': 'WARNING',
-      'title': 'SQL Injection Attempt',
-      'source': 'WAF-01',
-      'time': '12m',
-    },
-  ];
-
   late final AnimationController _blobA;
   late final AnimationController _blobB;
   late final AnimationController _blobC;
@@ -107,9 +83,9 @@ class _HomeScreenState extends State<HomeScreen> with TickerProviderStateMixin {
                   const SizedBox(height: 8),
                   Padding(
                     padding: const EdgeInsets.symmetric(horizontal: 20),
-                    child: _buildHeader(),
+                    child: _buildTopBar(),
                   ),
-                  const SizedBox(height: 20),
+                  const SizedBox(height: 16),
                   Expanded(child: _buildScrollContent()),
                 ],
               ),
@@ -123,7 +99,9 @@ class _HomeScreenState extends State<HomeScreen> with TickerProviderStateMixin {
               top: false,
               child: V2BottomNavbar(
                 onIconChanged: (i) {
+                  if (i == 1) context.go(RoutePaths.alerts);
                   if (i == 2) context.go(RoutePaths.tasks);
+                  if (i == 3) context.go(RoutePaths.aiSessions);
                 },
               ),
             ),
@@ -186,9 +164,9 @@ class _HomeScreenState extends State<HomeScreen> with TickerProviderStateMixin {
     );
   }
 
-  // ── Header ─────────────────────────────────────────────────────────
+  // ── 1. Top Bar ─────────────────────────────────────────────────────
 
-  Widget _buildHeader() {
+  Widget _buildTopBar() {
     return Row(
       children: [
         Container(
@@ -208,57 +186,113 @@ class _HomeScreenState extends State<HomeScreen> with TickerProviderStateMixin {
           ),
           child: ClipRRect(
             borderRadius: BorderRadius.circular(10),
-            child:
-                Image.asset('assets/images/logo.png', width: 20, height: 20),
+            child: Image.asset('assets/images/logo.png', width: 20, height: 20),
           ),
         ),
         const SizedBox(width: 12),
-        Column(
-          crossAxisAlignment: CrossAxisAlignment.start,
-          children: [
-            const Text(
-              'V2 Security',
-              style: TextStyle(
-                fontSize: 16,
-                fontWeight: FontWeight.w700,
-                color: Colors.white,
-                letterSpacing: 0.3,
+        Expanded(
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              const Text(
+                'Security Hub',
+                style: TextStyle(
+                  fontSize: 16,
+                  fontWeight: FontWeight.w700,
+                  color: Colors.white,
+                  letterSpacing: 0.3,
+                ),
               ),
-            ),
-            Text(
-              'Operations Center',
-              style: TextStyle(
-                fontSize: 11,
-                color: Colors.white.withValues(alpha: 0.35),
+              Text(
+                _currentDateTime(),
+                style: TextStyle(
+                  fontSize: 11,
+                  color: Colors.white.withValues(alpha: 0.35),
+                ),
               ),
-            ),
-          ],
+            ],
+          ),
         ),
-        const Spacer(),
-        _glassIconButton(Icons.search_rounded),
-        const SizedBox(width: 8),
         Stack(
           clipBehavior: Clip.none,
           children: [
             _glassIconButton(Icons.notifications_none_rounded),
             Positioned(
-              top: 6,
-              right: 6,
+              top: 4,
+              right: 4,
               child: Container(
-                width: 8,
-                height: 8,
+                width: 16,
+                height: 16,
                 decoration: BoxDecoration(
                   shape: BoxShape.circle,
                   color: const Color(0xFFFF2D55),
                   border:
                       Border.all(color: const Color(0xFF060E26), width: 1.5),
+                  boxShadow: [
+                    BoxShadow(
+                      color: const Color(0xFFFF2D55).withValues(alpha: 0.4),
+                      blurRadius: 6,
+                    ),
+                  ],
+                ),
+                child: const Center(
+                  child: Text(
+                    '5',
+                    style: TextStyle(
+                      fontSize: 8,
+                      fontWeight: FontWeight.w700,
+                      color: Colors.white,
+                      height: 1,
+                    ),
+                  ),
                 ),
               ),
             ),
           ],
         ),
+        const SizedBox(width: 10),
+        Container(
+          width: 36,
+          height: 36,
+          decoration: BoxDecoration(
+            shape: BoxShape.circle,
+            gradient: LinearGradient(
+              begin: Alignment.topLeft,
+              end: Alignment.bottomRight,
+              colors: [
+                _blue.withValues(alpha: 0.4),
+                const Color(0xFF7C4DFF).withValues(alpha: 0.3),
+              ],
+            ),
+            border: Border.all(
+              color: Colors.white.withValues(alpha: 0.15),
+              width: 1,
+            ),
+          ),
+          child: const Center(
+            child: Text(
+              'AD',
+              style: TextStyle(
+                fontSize: 12,
+                fontWeight: FontWeight.w700,
+                color: Colors.white,
+              ),
+            ),
+          ),
+        ),
       ],
     );
+  }
+
+  String _currentDateTime() {
+    final now = DateTime.now();
+    const days = ['Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat', 'Sun'];
+    final day = days[now.weekday - 1];
+    final date =
+        '${now.day.toString().padLeft(2, '0')}/${now.month.toString().padLeft(2, '0')}/${now.year}';
+    final time =
+        '${now.hour.toString().padLeft(2, '0')}:${now.minute.toString().padLeft(2, '0')}';
+    return '$day, $date · $time';
   }
 
   Widget _glassIconButton(IconData icon) {
@@ -281,53 +315,57 @@ class _HomeScreenState extends State<HomeScreen> with TickerProviderStateMixin {
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          _buildCriticalBanner(),
+          _buildStatusBanner(),
           const SizedBox(height: 20),
-          _buildMetrics(),
-          const SizedBox(height: 24),
-          _buildSectionHeader(
-            'Solutions',
-            trailing: '8',
-            onTap: () => context.push(RoutePaths.topology),
-          ),
+          _buildSectionLabel('TODAY\'S OVERVIEW'),
           const SizedBox(height: 12),
-          _buildSolutionsCard(),
+          _buildStatCards(),
           const SizedBox(height: 24),
-          _buildSectionHeader(
-            'Alerts',
-            trailing: '${_incidents.length}',
-            accentColor: const Color(0xFFFF8A00),
-          ),
+          _buildSectionLabel('QUICK ACCESS'),
           const SizedBox(height: 12),
-          _buildAlertList(),
+          _buildQuickAccessGrid(),
+          const SizedBox(height: 24),
+          _buildSectionLabel('RECENT ALERTS'),
+          const SizedBox(height: 12),
+          _buildRecentAlerts(),
           const SizedBox(height: 100),
         ],
       ),
     );
   }
 
-  // ── Critical Banner ────────────────────────────────────────────────
+  // ── 2. Status Banner ───────────────────────────────────────────────
 
-  Widget _buildCriticalBanner() {
+  Widget _buildStatusBanner() {
     const alertRed = Color(0xFFFF2D55);
 
     return GestureDetector(
       onTap: () {},
       child: V2GlassCard(
         glowColor: alertRed,
-        padding: const EdgeInsets.all(16),
+        padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 14),
         child: Row(
           children: [
-            Container(
-              width: 42,
-              height: 42,
-              decoration: BoxDecoration(
-                borderRadius: BorderRadius.circular(14),
-                color: alertRed.withValues(alpha: 0.20),
-                border: Border.all(color: alertRed.withValues(alpha: 0.30)),
+            AnimatedBuilder(
+              animation: _glow,
+              builder: (_, child) => Container(
+                width: 40,
+                height: 40,
+                decoration: BoxDecoration(
+                  borderRadius: BorderRadius.circular(12),
+                  color: alertRed.withValues(alpha: 0.18),
+                  border: Border.all(
+                      color: alertRed.withValues(alpha: 0.25 * _glow.value)),
+                  boxShadow: [
+                    BoxShadow(
+                      color: alertRed.withValues(alpha: 0.15 * _glow.value),
+                      blurRadius: 12,
+                    ),
+                  ],
+                ),
+                child: const Icon(Icons.warning_amber_rounded,
+                    color: alertRed, size: 20),
               ),
-              child: const Icon(Icons.warning_amber_rounded,
-                  color: alertRed, size: 22),
             ),
             const SizedBox(width: 14),
             const Expanded(
@@ -335,16 +373,16 @@ class _HomeScreenState extends State<HomeScreen> with TickerProviderStateMixin {
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
                   Text(
-                    '2 Critical',
+                    '3 incidents unresolved',
                     style: TextStyle(
-                      fontSize: 16,
+                      fontSize: 14,
                       fontWeight: FontWeight.w700,
                       color: Colors.white,
                     ),
                   ),
                   SizedBox(height: 2),
                   Text(
-                    'Immediate action',
+                    'Severity: 2 Critical · 1 High',
                     style: TextStyle(
                       fontSize: 12,
                       color: Color(0xFFFF8A9A),
@@ -361,52 +399,92 @@ class _HomeScreenState extends State<HomeScreen> with TickerProviderStateMixin {
     );
   }
 
-  // ── Metrics Row ────────────────────────────────────────────────────
+  // ── Section Label ──────────────────────────────────────────────────
 
-  Widget _buildMetrics() {
+  Widget _buildSectionLabel(String text) {
     return Row(
       children: [
-        Expanded(
-          child: _metricCard(
-            value: '248',
-            label: 'Alerts',
-            trend: '+12%',
-            trendColor: const Color(0xFFFF334B),
-            glowColor: const Color(0xFFFF8A00),
+        Container(
+          width: 3,
+          height: 14,
+          decoration: BoxDecoration(
+            color: _cyan,
+            borderRadius: BorderRadius.circular(2),
           ),
         ),
-        const SizedBox(width: 10),
-        Expanded(
-          child: _metricCard(
-            value: '14m',
-            label: 'MTTR',
-            trend: '-22%',
-            trendColor: const Color(0xFF00C896),
-            glowColor: const Color(0xFF00C896),
-          ),
-        ),
-        const SizedBox(width: 10),
-        Expanded(
-          child: _metricCard(
-            value: '96%',
-            label: 'SLA',
-            glowColor: _cyan,
+        const SizedBox(width: 8),
+        Text(
+          text,
+          style: TextStyle(
+            fontSize: 11,
+            fontWeight: FontWeight.w700,
+            color: Colors.white.withValues(alpha: 0.45),
+            letterSpacing: 1.2,
           ),
         ),
       ],
     );
   }
 
-  Widget _metricCard({
+  // ── 3. Stat Cards (2×2) ────────────────────────────────────────────
+
+  Widget _buildStatCards() {
+    return Column(
+      children: [
+        Row(
+          children: [
+            Expanded(
+              child: _statCard(
+                value: '1,248',
+                label: 'Alerts (SIEM)',
+                sub: '+18% vs yesterday',
+                subColor: const Color(0xFFFF334B),
+              ),
+            ),
+            const SizedBox(width: 10),
+            Expanded(
+              child: _statCard(
+                value: '37',
+                label: 'Playbooks (SOAR)',
+                sub: '94% success',
+                subColor: const Color(0xFF00C896),
+              ),
+            ),
+          ],
+        ),
+        const SizedBox(height: 10),
+        Row(
+          children: [
+            Expanded(
+              child: _statCard(
+                value: '512',
+                label: 'IoC (TI)',
+                sub: 'Updated 15 min ago',
+                subColor: _cyan,
+              ),
+            ),
+            const SizedBox(width: 10),
+            Expanded(
+              child: _statCard(
+                value: '99.2%',
+                label: 'Endpoints (EDR)',
+                sub: '4 to review',
+                subColor: const Color(0xFFFFA800),
+              ),
+            ),
+          ],
+        ),
+      ],
+    );
+  }
+
+  Widget _statCard({
     required String value,
     required String label,
-    String? trend,
-    Color? trendColor,
-    Color glowColor = _blue,
+    required String sub,
+    required Color subColor,
   }) {
     return V2GlassCard(
-      borderRadius: 22,
-      glowColor: glowColor,
       padding: const EdgeInsets.all(16),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
@@ -414,321 +492,320 @@ class _HomeScreenState extends State<HomeScreen> with TickerProviderStateMixin {
           Text(
             value,
             style: const TextStyle(
-              fontSize: 26,
+              fontSize: 28,
               fontWeight: FontWeight.w800,
               color: Colors.white,
               height: 1,
             ),
           ),
           const SizedBox(height: 6),
-          Row(
-            children: [
-              Text(
-                label,
-                style: TextStyle(
-                  fontSize: 12,
-                  color: Colors.white.withValues(alpha: 0.50),
-                ),
-              ),
-              if (trend != null) ...[
-                const Spacer(),
-                Text(
-                  trend,
-                  style: TextStyle(
-                    fontSize: 10,
-                    fontWeight: FontWeight.w700,
-                    color: trendColor,
-                  ),
-                ),
-              ],
-            ],
-          ),
-        ],
-      ),
-    );
-  }
-
-  // ── Section Header ─────────────────────────────────────────────────
-
-  Widget _buildSectionHeader(
-    String title, {
-    String? trailing,
-    VoidCallback? onTap,
-    Color accentColor = _cyan,
-  }) {
-    return Row(
-      children: [
-        Container(
-          width: 3,
-          height: 14,
-          decoration: BoxDecoration(
-            color: accentColor,
-            borderRadius: BorderRadius.circular(2),
-          ),
-        ),
-        const SizedBox(width: 8),
-        Text(
-          title,
-          style: const TextStyle(
-            fontSize: 15,
-            fontWeight: FontWeight.w700,
-            color: Colors.white,
-          ),
-        ),
-        const Spacer(),
-        if (trailing != null)
-          GestureDetector(
-            onTap: onTap,
-            child: Text(
-              trailing,
-              style: TextStyle(
-                fontSize: 12,
-                fontWeight: FontWeight.w600,
-                color: accentColor,
-              ),
+          Text(
+            label,
+            style: TextStyle(
+              fontSize: 12,
+              color: Colors.white.withValues(alpha: 0.50),
             ),
           ),
-      ],
-    );
-  }
-
-  // ── Solutions ──────────────────────────────────────────────────────
-
-  Widget _buildSolutionsCard() {
-    const solutions = <(String, String, IconData, Color, Color)>[
-      ('SIEM', 'Splunk', Icons.shield_outlined, Color(0xFF1E5EFF),
-          Color(0xFF00C896)),
-      ('EDR', 'CrowdStrike', Icons.radar_rounded, Color(0xFF7C4DFF),
-          Color(0xFFFFA800)),
-      ('WAF', 'Palo Alto', Icons.language_rounded, Color(0xFF00C896),
-          Color(0xFF00C896)),
-      ('NIPS', 'Firepower', Icons.bolt_rounded, Color(0xFFFF8A00),
-          Color(0xFFFF8A00)),
-      ('DLP', 'Symantec', Icons.lock_outline_rounded, Color(0xFFFFA800),
-          Color(0xFF00C896)),
-      ('PAM', 'CyberArk', Icons.person_outline_rounded, Color(0xFFFF334B),
-          Color(0xFF8E8E93)),
-    ];
-
-    return V2GlassCard(
-      child: Column(
-        children: [
-          for (int i = 0; i < solutions.length; i++) ...[
-            _solutionRow(solutions[i]),
-            if (i < solutions.length - 1)
-              Divider(
-                height: 1,
-                indent: 58,
-                color: Colors.white.withValues(alpha: 0.08),
-              ),
-          ],
+          const SizedBox(height: 4),
+          Text(
+            sub,
+            style: TextStyle(
+              fontSize: 11,
+              fontWeight: FontWeight.w600,
+              color: subColor,
+            ),
+          ),
         ],
       ),
     );
   }
 
-  Widget _solutionRow((String, String, IconData, Color, Color) data) {
-    final (name, vendor, icon, iconColor, statusColor) = data;
+  // ── 4. Quick Access Grid ───────────────────────────────────────────
+
+  Widget _buildQuickAccessGrid() {
+    final modules = <(String, String, IconData, Color, String, Color, String)>[
+      (
+        'SIEM',
+        'Search · Dashboards',
+        Icons.shield_outlined,
+        const Color(0xFF1E5EFF),
+        '1,248 alerts',
+        const Color(0xFFFF334B),
+        RoutePaths.siemDashboard,
+      ),
+      (
+        'SOAR',
+        'Playbooks · Cases',
+        Icons.auto_fix_high_rounded,
+        const Color(0xFF7C4DFF),
+        '3 pending',
+        const Color(0xFFFFA800),
+        RoutePaths.soarHome,
+      ),
+      (
+        'Threat Intel',
+        'IoC · Feeds · Reports',
+        Icons.travel_explore_rounded,
+        const Color(0xFF00D4FF),
+        '512 new',
+        const Color(0xFF00D4FF),
+        RoutePaths.topology,
+      ),
+      (
+        'EDR',
+        'Endpoints · Threats',
+        Icons.devices_rounded,
+        const Color(0xFFFF6B35),
+        '4 to review',
+        const Color(0xFFFFA800),
+        RoutePaths.topology,
+      ),
+      (
+        'NIPS',
+        'Network · Intrusion',
+        Icons.router_rounded,
+        const Color(0xFFFF8A00),
+        'Normal',
+        const Color(0xFF00C896),
+        RoutePaths.topology,
+      ),
+      (
+        'WAF',
+        'Web · Requests',
+        Icons.language_rounded,
+        const Color(0xFF00C896),
+        '2 blocked',
+        const Color(0xFFFFA800),
+        RoutePaths.wafDashboard,
+      ),
+      (
+        'DLP',
+        'Data · Policies',
+        Icons.lock_outline_rounded,
+        const Color(0xFFFFB020),
+        'No violations',
+        const Color(0xFF00C896),
+        RoutePaths.topology,
+      ),
+      (
+        'More',
+        'All modules',
+        Icons.grid_view_rounded,
+        const Color(0xFF8E8E93),
+        'View all',
+        const Color(0xFF8E8E93),
+        RoutePaths.topology,
+      ),
+    ];
+
+    return GridView.builder(
+      shrinkWrap: true,
+      physics: const NeverScrollableScrollPhysics(),
+      gridDelegate: const SliverGridDelegateWithFixedCrossAxisCount(
+        crossAxisCount: 2,
+        mainAxisSpacing: 10,
+        crossAxisSpacing: 10,
+        childAspectRatio: 2.1,
+      ),
+      itemCount: modules.length,
+      itemBuilder: (context, index) {
+        final m = modules[index];
+        return _quickAccessCard(
+          name: m.$1,
+          desc: m.$2,
+          icon: m.$3,
+          iconColor: m.$4,
+          badge: m.$5,
+          badgeColor: m.$6,
+          route: m.$7,
+        );
+      },
+    );
+  }
+
+  Widget _quickAccessCard({
+    required String name,
+    required String desc,
+    required IconData icon,
+    required Color iconColor,
+    required String badge,
+    required Color badgeColor,
+    required String route,
+  }) {
     return GestureDetector(
-      onTap: () => context.push(RoutePaths.topology),
-      child: Padding(
-        padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 13),
+      onTap: () => context.push(route),
+      child: V2GlassCard(
+        padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 12),
         child: Row(
           children: [
             Container(
-              width: 36,
-              height: 36,
+              width: 38,
+              height: 38,
               decoration: BoxDecoration(
                 borderRadius: BorderRadius.circular(10),
                 color: iconColor.withValues(alpha: 0.15),
                 border: Border.all(color: iconColor.withValues(alpha: 0.25)),
               ),
-              child: Icon(icon, color: iconColor, size: 17),
-            ),
-            const SizedBox(width: 12),
-            Expanded(
-              child: Text(
-                name,
-                style: const TextStyle(
-                  fontSize: 14,
-                  fontWeight: FontWeight.w600,
-                  color: Colors.white,
-                ),
-              ),
-            ),
-            Text(
-              vendor,
-              style: TextStyle(
-                fontSize: 11,
-                color: Colors.white.withValues(alpha: 0.35),
-              ),
+              child: Icon(icon, color: iconColor, size: 18),
             ),
             const SizedBox(width: 10),
-            Container(
-              width: 7,
-              height: 7,
-              decoration: BoxDecoration(
-                shape: BoxShape.circle,
-                color: statusColor,
-                boxShadow: [
-                  BoxShadow(
-                    color: statusColor.withValues(alpha: 0.5),
-                    blurRadius: 4,
-                  ),
-                ],
-              ),
-            ),
-          ],
-        ),
-      ),
-    );
-  }
-
-  // ── Alert List ─────────────────────────────────────────────────────
-
-  Widget _buildAlertList() {
-    if (_incidents.isEmpty) {
-      return Center(
-        child: Padding(
-          padding: const EdgeInsets.symmetric(vertical: 32),
-          child: Text(
-            'No pending incidents',
-            style: TextStyle(
-              fontSize: 13,
-              color: Colors.white.withValues(alpha: 0.25),
-            ),
-          ),
-        ),
-      );
-    }
-
-    return Column(
-      children: List.generate(_incidents.length, (index) {
-        return Padding(
-          padding: const EdgeInsets.only(bottom: 10),
-          child: _buildDismissibleAlert(_incidents[index], index),
-        );
-      }),
-    );
-  }
-
-  Widget _buildDismissibleAlert(Map<String, String> incident, int index) {
-    final isCritical = incident['level'] == 'CRITICAL';
-    final alertColor =
-        isCritical ? const Color(0xFFFF334B) : const Color(0xFFFFA800);
-
-    return Dismissible(
-      key: Key(incident['id']!),
-      background: Container(
-        alignment: Alignment.centerLeft,
-        padding: const EdgeInsets.symmetric(horizontal: 20),
-        decoration: BoxDecoration(
-          color: const Color(0xFF00C896).withValues(alpha: 0.20),
-          borderRadius: BorderRadius.circular(24),
-        ),
-        child: const Icon(Icons.check_rounded, color: Color(0xFF00C896)),
-      ),
-      secondaryBackground: Container(
-        alignment: Alignment.centerRight,
-        padding: const EdgeInsets.symmetric(horizontal: 20),
-        decoration: BoxDecoration(
-          color: const Color(0xFFFF334B).withValues(alpha: 0.20),
-          borderRadius: BorderRadius.circular(24),
-        ),
-        child: const Icon(Icons.block_rounded, color: Color(0xFFFF334B)),
-      ),
-      onDismissed: (direction) {
-        final title = incident['title'];
-        setState(() => _incidents.removeAt(index));
-        ScaffoldMessenger.of(context).showSnackBar(
-          SnackBar(
-            content: Text(
-              direction == DismissDirection.endToStart
-                  ? 'Blocked: $title'
-                  : 'Dismissed: $title',
-            ),
-            backgroundColor: direction == DismissDirection.endToStart
-                ? const Color(0xFFFF334B)
-                : const Color(0xFF00C896),
-          ),
-        );
-      },
-      child: V2GlassCard(
-        glowColor: alertColor,
-        padding: const EdgeInsets.all(14),
-        child: Row(
-          children: [
-            isCritical
-                ? AnimatedBuilder(
-                    animation: _glow,
-                    builder: (_, _) => Container(
-                      width: 10,
-                      height: 10,
-                      decoration: BoxDecoration(
-                        shape: BoxShape.circle,
-                        color: alertColor,
-                        boxShadow: [
-                          BoxShadow(
-                            color: alertColor.withValues(
-                                alpha: 0.8 * _glow.value),
-                            blurRadius: 8,
-                            spreadRadius: 1,
-                          ),
-                        ],
-                      ),
-                    ),
-                  )
-                : Container(
-                    width: 10,
-                    height: 10,
-                    decoration: BoxDecoration(
-                      shape: BoxShape.circle,
-                      color: alertColor,
-                    ),
-                  ),
-            const SizedBox(width: 12),
             Expanded(
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.start,
+                mainAxisSize: MainAxisSize.min,
                 children: [
                   Text(
-                    incident['title']!,
+                    name,
                     style: const TextStyle(
-                      fontSize: 14,
-                      fontWeight: FontWeight.w600,
+                      fontSize: 13,
+                      fontWeight: FontWeight.w700,
                       color: Colors.white,
+                    ),
+                  ),
+                  const SizedBox(height: 2),
+                  Text(
+                    desc,
+                    style: TextStyle(
+                      fontSize: 10,
+                      color: Colors.white.withValues(alpha: 0.35),
                     ),
                     overflow: TextOverflow.ellipsis,
                   ),
-                  const SizedBox(height: 3),
-                  Text(
-                    '${incident['source']}  ·  ${incident['time']}',
-                    style: TextStyle(
-                      fontSize: 11,
-                      color: Colors.white.withValues(alpha: 0.35),
+                  const SizedBox(height: 5),
+                  Container(
+                    padding:
+                        const EdgeInsets.symmetric(horizontal: 7, vertical: 2),
+                    decoration: BoxDecoration(
+                      borderRadius: BorderRadius.circular(6),
+                      color: badgeColor.withValues(alpha: 0.15),
+                    ),
+                    child: Text(
+                      badge,
+                      style: TextStyle(
+                        fontSize: 9,
+                        fontWeight: FontWeight.w700,
+                        color: badgeColor,
+                      ),
                     ),
                   ),
                 ],
               ),
             ),
-            Container(
-              padding:
-                  const EdgeInsets.symmetric(horizontal: 8, vertical: 3),
-              decoration: BoxDecoration(
-                borderRadius: BorderRadius.circular(8),
-                color: alertColor.withValues(alpha: 0.18),
-              ),
-              child: Text(
-                incident['level']!,
-                style: TextStyle(
-                  fontSize: 9,
-                  fontWeight: FontWeight.w700,
-                  color: alertColor,
-                ),
-              ),
-            ),
           ],
         ),
+      ),
+    );
+  }
+
+  // ── 5. Recent Alerts Feed ──────────────────────────────────────────
+
+  Widget _buildRecentAlerts() {
+    const alerts = <(Color, String, String, String)>[
+      (
+        Color(0xFFFF334B),
+        'Ransomware behavior detected',
+        'EDR · HOST-DC-01',
+        '2m ago',
+      ),
+      (
+        Color(0xFFFF334B),
+        'Lateral movement — SMB',
+        'SIEM · 10.0.1.44',
+        '11m ago',
+      ),
+      (
+        Color(0xFFFFA800),
+        'SQL injection attempt blocked',
+        'WAF · api.example.com',
+        '34m ago',
+      ),
+      (
+        Color(0xFF00D4FF),
+        'New IoC matched — C2 domain',
+        'TI · Matched 3 hosts',
+        '1h ago',
+      ),
+    ];
+
+    return Column(
+      children: alerts.map((a) {
+        final (color, title, source, time) = a;
+        return Padding(
+          padding: const EdgeInsets.only(bottom: 8),
+          child: _alertRow(color, title, source, time),
+        );
+      }).toList(),
+    );
+  }
+
+  Widget _alertRow(Color color, String title, String source, String time) {
+    final isCritical = color == const Color(0xFFFF334B);
+
+    return V2GlassCard(
+      padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 12),
+      child: Row(
+        children: [
+          if (isCritical)
+            AnimatedBuilder(
+              animation: _glow,
+              builder: (_, _) => Container(
+                width: 10,
+                height: 10,
+                decoration: BoxDecoration(
+                  shape: BoxShape.circle,
+                  color: color,
+                  boxShadow: [
+                    BoxShadow(
+                      color: color.withValues(alpha: 0.8 * _glow.value),
+                      blurRadius: 8,
+                      spreadRadius: 1,
+                    ),
+                  ],
+                ),
+              ),
+            )
+          else
+            Container(
+              width: 10,
+              height: 10,
+              decoration: BoxDecoration(
+                shape: BoxShape.circle,
+                color: color,
+              ),
+            ),
+          const SizedBox(width: 12),
+          Expanded(
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                Text(
+                  title,
+                  style: const TextStyle(
+                    fontSize: 13,
+                    fontWeight: FontWeight.w600,
+                    color: Colors.white,
+                  ),
+                  overflow: TextOverflow.ellipsis,
+                ),
+                const SizedBox(height: 2),
+                Text(
+                  source,
+                  style: TextStyle(
+                    fontSize: 11,
+                    color: Colors.white.withValues(alpha: 0.35),
+                  ),
+                ),
+              ],
+            ),
+          ),
+          Text(
+            time,
+            style: TextStyle(
+              fontSize: 11,
+              color: Colors.white.withValues(alpha: 0.35),
+            ),
+          ),
+        ],
       ),
     );
   }

@@ -6,4 +6,15 @@ abstract final class RoutePaths {
   static const topology = '/topology';
   static const home = '/home';
   static const tasks = '/tasks';
+  static const siemDashboard = '/siem-dashboard';
+  static const alerts = '/alerts';
+  static const alertDetail = '/alert-detail';
+  static const taskDetail = '/task-detail';
+  static const aiSessions = '/ai-sessions';
+  static const aiChat = '/ai-chat';
+  static const soarHome = '/soar';
+  static const soarEngine = '/soar-engine';
+  static const soarTickets = '/soar-tickets';
+  static const soarAnalytics = '/soar-analytics';
+  static const wafDashboard = '/waf';
 }

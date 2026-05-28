@@ -29,7 +29,8 @@ class _V2BottomNavbarState extends State<V2BottomNavbar> {
   @override
   Widget build(BuildContext context) {
     return Container(
-      margin: widget.margin ?? const EdgeInsets.symmetric(horizontal: 20, vertical: 12),
+      margin: widget.margin ??
+          const EdgeInsets.symmetric(horizontal: 20, vertical: 12),
       child: ClipRRect(
         borderRadius: BorderRadius.circular(28),
         child: BackdropFilter(
@@ -38,10 +39,17 @@ class _V2BottomNavbarState extends State<V2BottomNavbar> {
             padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 10),
             decoration: BoxDecoration(
               borderRadius: BorderRadius.circular(28),
-              color: const Color(0xFF0F0B1E).withValues(alpha: 0.65),
+              gradient: LinearGradient(
+                begin: Alignment.topCenter,
+                end: Alignment.bottomCenter,
+                colors: [
+                  const Color(0xFF0F0B1E).withValues(alpha: 0.80),
+                  const Color(0xFF0F0B1E).withValues(alpha: 0.55),
+                ],
+              ),
               border: Border.all(
-                color: Colors.white.withValues(alpha: 0.08),
-                width: 1.2,
+                color: Colors.white.withValues(alpha: 0.18),
+                width: 1.0,
               ),
               boxShadow: [
                 BoxShadow(
@@ -64,8 +72,8 @@ class _V2BottomNavbarState extends State<V2BottomNavbar> {
       children: [
         _buildNavItem(
           index: 0,
-          icon: Icons.shield_outlined,
-          label: 'Overview',
+          icon: Icons.home_outlined,
+          label: 'Home',
         ),
         _buildNavItem(
           index: 1,
@@ -75,19 +83,19 @@ class _V2BottomNavbarState extends State<V2BottomNavbar> {
         ),
         _buildNavItem(
           index: 2,
-          icon: Icons.assignment_outlined,
-          label: 'Tasks',
-          badgeCount: 3,
+          icon: Icons.folder_outlined,
+          label: 'Cases',
+          badgeCount: 5,
         ),
         _buildNavItem(
           index: 3,
-          icon: Icons.star_outline_rounded,
-          label: 'AI Chat',
+          icon: Icons.auto_awesome_rounded,
+          label: 'AI',
         ),
         _buildNavItem(
           index: 4,
-          icon: Icons.tune_rounded,
-          label: 'More',
+          icon: Icons.settings_outlined,
+          label: 'Settings',
         ),
       ],
     );
@@ -141,13 +149,15 @@ class _V2BottomNavbarState extends State<V2BottomNavbar> {
                     right: -10,
                     top: -6,
                     child: Container(
-                      padding: const EdgeInsets.symmetric(horizontal: 4, vertical: 1),
+                      padding: const EdgeInsets.symmetric(
+                          horizontal: 4, vertical: 1),
                       decoration: BoxDecoration(
                         color: const Color(0xFFFF334B),
                         borderRadius: BorderRadius.circular(10),
                         boxShadow: [
                           BoxShadow(
-                            color: const Color(0xFFFF334B).withValues(alpha: 0.4),
+                            color: const Color(0xFFFF334B)
+                                .withValues(alpha: 0.4),
                             blurRadius: 4,
                           ),
                         ],
