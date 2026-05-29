@@ -1,5 +1,6 @@
 import 'dart:ui';
 import 'package:flutter/material.dart';
+import '../../../../shared/theme/app_colors.dart';
 
 class BiometricScreen extends StatefulWidget {
   const BiometricScreen({super.key});
@@ -254,8 +255,8 @@ class _BiometricScreenState extends State<BiometricScreen>
     return AnimatedBuilder(
       animation: _glow,
       builder: (context, child) {
-        final cyan = const Color(0xFF00D4FF);
-        final green = const Color(0xFF00C896);
+        final cyan = AppColors.cyan;
+        final green = AppColors.healthy;
         final accent = _testStatus.contains('SUCCESS') ? green : cyan;
 
         return GestureDetector(
@@ -272,7 +273,7 @@ class _BiometricScreenState extends State<BiometricScreen>
                   spreadRadius: 8,
                 ),
                 BoxShadow(
-                  color: const Color(0xFF1E5EFF).withValues(alpha: 0.12 * _glow.value),
+                  color: AppColors.primary.withValues(alpha: 0.12 * _glow.value),
                   blurRadius: 60,
                   spreadRadius: 12,
                 ),
@@ -286,7 +287,7 @@ class _BiometricScreenState extends State<BiometricScreen>
                   end: const Alignment(0.8, 0.8),
                   colors: [
                     accent.withValues(alpha: 0.12),
-                    const Color(0xFF1E5EFF).withValues(alpha: 0.05),
+                    AppColors.primary.withValues(alpha: 0.05),
                   ],
                 ),
                 border: Border.all(
@@ -328,7 +329,7 @@ class _BiometricScreenState extends State<BiometricScreen>
         fontSize: 12,
         fontWeight: FontWeight.w600,
         color: success
-            ? const Color(0xFF00C896)
+            ? AppColors.healthy
             : Colors.white.withValues(alpha: 0.4),
         letterSpacing: 1.5,
       ),
@@ -398,8 +399,8 @@ class _BiometricScreenState extends State<BiometricScreen>
                 onChanged: (val) {
                   setState(() => _biometricEnabled = val);
                 },
-                activeThumbColor: const Color(0xFF00D4FF),
-                activeTrackColor: const Color(0xFF00D4FF).withValues(alpha: 0.25),
+                activeThumbColor: AppColors.cyan,
+                activeTrackColor: AppColors.cyan.withValues(alpha: 0.25),
                 inactiveThumbColor: Colors.white.withValues(alpha: 0.6),
                 inactiveTrackColor: Colors.white.withValues(alpha: 0.08),
               ),

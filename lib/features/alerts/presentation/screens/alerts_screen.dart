@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:go_router/go_router.dart';
 
 import '../../../../app/router/route_names.dart';
+import '../../../../shared/theme/app_colors.dart';
 import '../../../../shared/widgets/v2_bottom_navbar.dart';
 import '../../../../shared/widgets/v2_glass_card.dart';
 
@@ -250,7 +251,7 @@ class _AlertsScreenState extends State<AlertsScreen>
 
   Widget _buildBackground() {
     return Container(
-      color: const Color(0xFF020610),
+      color: AppColors.canvas,
       child: AnimatedBuilder(
         animation: Listenable.merge([_blobA, _blobB, _blobC]),
         builder: (context, _) {
@@ -319,14 +320,14 @@ class _AlertsScreenState extends State<AlertsScreen>
             padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 3),
             decoration: BoxDecoration(
               borderRadius: BorderRadius.circular(10),
-              color: const Color(0xFFFF334B).withValues(alpha: 0.20),
+              color: AppColors.critical.withValues(alpha: 0.20),
             ),
             child: Text(
               '$_unresolvedCount',
               style: const TextStyle(
                 fontSize: 12,
                 fontWeight: FontWeight.w800,
-                color: Color(0xFFFF334B),
+                color: AppColors.critical,
               ),
             ),
           ),
@@ -399,19 +400,19 @@ class _AlertsScreenState extends State<AlertsScreen>
 
   Color _severityColor(String s) {
     return switch (s.toUpperCase()) {
-      'CRITICAL' => const Color(0xFFFF2D55),
-      'HIGH' => const Color(0xFFFF334B),
-      'MEDIUM' => const Color(0xFFFFA800),
-      'LOW' => const Color(0xFF00D4FF),
-      _ => const Color(0xFF1E5EFF),
+      'CRITICAL' => AppColors.critical,
+      'HIGH' => AppColors.critical,
+      'MEDIUM' => AppColors.high,
+      'LOW' => AppColors.cyan,
+      _ => AppColors.primary,
     };
   }
 
   Color _statusColor(String s) {
     return switch (s) {
-      'Acknowledged' => const Color(0xFF00D4FF),
-      'Escalated' => const Color(0xFFFFA800),
-      'Closed' => const Color(0xFF00C896),
+      'Acknowledged' => AppColors.cyan,
+      'Escalated' => AppColors.high,
+      'Closed' => AppColors.healthy,
       _ => Colors.white.withValues(alpha: 0.30),
     };
   }
@@ -446,7 +447,7 @@ class _AlertsScreenState extends State<AlertsScreen>
   Widget _buildAlertCard(AlertItem alert) {
     final color = _severityColor(alert.severity);
     final isInfra = alert.isInfra;
-    final iconColor = isInfra ? const Color(0xFFFFA800) : color;
+    final iconColor = isInfra ? AppColors.high : color;
 
     return GestureDetector(
       onTap: () => context.push(RoutePaths.alertDetail, extra: alert),
@@ -618,7 +619,7 @@ class _AdvancedFilterSheetState extends State<_AdvancedFilterSheet> {
   Widget build(BuildContext context) {
     return Container(
       decoration: BoxDecoration(
-        color: const Color(0xFF0A0E1F),
+        color: AppColors.canvas,
         borderRadius: const BorderRadius.vertical(top: Radius.circular(24)),
         border: Border.all(
           color: Colors.white.withValues(alpha: 0.08),
@@ -673,11 +674,11 @@ class _AdvancedFilterSheetState extends State<_AdvancedFilterSheet> {
                   decoration: BoxDecoration(
                     borderRadius: BorderRadius.circular(12),
                     color: sel
-                        ? const Color(0xFF1E5EFF).withValues(alpha: 0.20)
+                        ? AppColors.primary.withValues(alpha: 0.20)
                         : Colors.white.withValues(alpha: 0.05),
                     border: Border.all(
                       color: sel
-                          ? const Color(0xFF1E5EFF).withValues(alpha: 0.40)
+                          ? AppColors.primary.withValues(alpha: 0.40)
                           : Colors.white.withValues(alpha: 0.08),
                     ),
                   ),
@@ -687,7 +688,7 @@ class _AdvancedFilterSheetState extends State<_AdvancedFilterSheet> {
                       fontSize: 13,
                       fontWeight: sel ? FontWeight.w700 : FontWeight.w500,
                       color: sel
-                          ? const Color(0xFF00D4FF)
+                          ? AppColors.cyan
                           : Colors.white.withValues(alpha: 0.5),
                     ),
                   ),
@@ -719,11 +720,11 @@ class _AdvancedFilterSheetState extends State<_AdvancedFilterSheet> {
                   decoration: BoxDecoration(
                     borderRadius: BorderRadius.circular(12),
                     color: sel
-                        ? const Color(0xFF1E5EFF).withValues(alpha: 0.20)
+                        ? AppColors.primary.withValues(alpha: 0.20)
                         : Colors.white.withValues(alpha: 0.05),
                     border: Border.all(
                       color: sel
-                          ? const Color(0xFF1E5EFF).withValues(alpha: 0.40)
+                          ? AppColors.primary.withValues(alpha: 0.40)
                           : Colors.white.withValues(alpha: 0.08),
                     ),
                   ),
@@ -733,7 +734,7 @@ class _AdvancedFilterSheetState extends State<_AdvancedFilterSheet> {
                       fontSize: 13,
                       fontWeight: sel ? FontWeight.w700 : FontWeight.w500,
                       color: sel
-                          ? const Color(0xFF00D4FF)
+                          ? AppColors.cyan
                           : Colors.white.withValues(alpha: 0.5),
                     ),
                   ),

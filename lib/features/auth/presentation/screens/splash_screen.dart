@@ -1,6 +1,7 @@
 import 'dart:async';
 import 'dart:math';
 import 'package:flutter/material.dart';
+import '../../../../shared/theme/app_colors.dart';
 import 'package:go_router/go_router.dart';
 import '../../../../app/router/route_names.dart';
 import '../widgets/grid_painter.dart';
@@ -234,7 +235,7 @@ class _SplashScreenState extends State<SplashScreen>
             Positioned(
               bottom: h * 0.1,
               left: -50,
-              child: _nebula(200, const Color(0xFF7C4DFF), 0.04),
+              child: _nebula(200, AppColors.primary, 0.04),
             ),
             Positioned(
               bottom: h * 0.3,
@@ -434,11 +435,11 @@ class _SplashScreenState extends State<SplashScreen>
             child: Container(
               decoration: BoxDecoration(
                 borderRadius: BorderRadius.circular(2),
-                gradient: const LinearGradient(
+                gradient: LinearGradient(
                   colors: [
-                    Color(0xFF1A73E8),
-                    Color(0xFF00BCD4),
-                    Color(0xFF7C4DFF),
+                    const Color(0xFF1A73E8),
+                    const Color(0xFF00BCD4),
+                    AppColors.primary,
                   ],
                 ),
                 boxShadow: [

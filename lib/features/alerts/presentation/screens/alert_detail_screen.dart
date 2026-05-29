@@ -2,6 +2,8 @@ import 'package:flutter/material.dart';
 import 'package:go_router/go_router.dart';
 
 import '../../../../app/router/route_names.dart';
+import '../../../../shared/theme/app_colors.dart';
+import '../../../../shared/widgets/v2_buttons.dart';
 import '../../../../shared/widgets/v2_glass_card.dart';
 import '../../../ai_chat/presentation/screens/chat_screen.dart';
 import 'alerts_screen.dart';
@@ -64,10 +66,10 @@ class _AlertDetailScreenState extends State<AlertDetailScreen>
   AlertItem get _a => widget.alert;
 
   Color get _sevColor => switch (_a.severity) {
-        'CRITICAL' => const Color(0xFFFF2D55),
-        'HIGH' => const Color(0xFFFF334B),
-        'MEDIUM' => const Color(0xFFFFA800),
-        _ => const Color(0xFF00D4FF),
+        'CRITICAL' => AppColors.critical,
+        'HIGH' => AppColors.high,
+        'MEDIUM' => AppColors.medium,
+        _ => AppColors.low,
       };
 
   @override
@@ -104,7 +106,7 @@ class _AlertDetailScreenState extends State<AlertDetailScreen>
 
   Widget _buildBackground() {
     return Container(
-      color: const Color(0xFF020610),
+      color: AppColors.canvas,
       child: AnimatedBuilder(
         animation: Listenable.merge([_blobA, _blobB, _blobC]),
         builder: (context, _) {
@@ -257,7 +259,7 @@ class _AlertDetailScreenState extends State<AlertDetailScreen>
           width: 3,
           height: 14,
           decoration: BoxDecoration(
-            color: const Color(0xFF00D4FF),
+            color: AppColors.cyan,
             borderRadius: BorderRadius.circular(2),
           ),
         ),
@@ -279,10 +281,10 @@ class _AlertDetailScreenState extends State<AlertDetailScreen>
 
   Widget _buildAlertHeader() {
     final statusColor = switch (_a.status) {
-      'Acknowledged' => const Color(0xFF00D4FF),
-      'Escalated' => const Color(0xFFFFA800),
-      'Closed' => const Color(0xFF00C896),
-      _ => Colors.white.withValues(alpha: 0.30),
+      'Acknowledged' => AppColors.cyan,
+      'Escalated' => AppColors.high,
+      'Closed' => AppColors.healthy,
+      _ => AppColors.textMuted,
     };
 
     return V2GlassCard(
@@ -312,7 +314,7 @@ class _AlertDetailScreenState extends State<AlertDetailScreen>
                   padding: const EdgeInsets.only(right: 6),
                   child: Icon(Icons.build_rounded,
                       size: 14,
-                      color: const Color(0xFFFFA800).withValues(alpha: 0.7)),
+                      color: AppColors.high.withValues(alpha: 0.7)),
                 ),
               Expanded(
                 child: Text(
@@ -478,7 +480,7 @@ class _AlertDetailScreenState extends State<AlertDetailScreen>
           Row(
             children: [
               Icon(Icons.travel_explore_rounded,
-                  size: 16, color: const Color(0xFF00D4FF).withValues(alpha: 0.7)),
+                  size: 16, color: AppColors.cyan.withValues(alpha: 0.7)),
               const SizedBox(width: 8),
               Text(
                 'THREAT INTELLIGENCE',
@@ -516,7 +518,7 @@ class _AlertDetailScreenState extends State<AlertDetailScreen>
             children: [
               Icon(Icons.build_rounded,
                   size: 16,
-                  color: const Color(0xFFFFA800).withValues(alpha: 0.7)),
+                  color: AppColors.high.withValues(alpha: 0.7)),
               const SizedBox(width: 8),
               Text(
                 'INFRASTRUCTURE DETAILS',
@@ -549,34 +551,32 @@ class _AlertDetailScreenState extends State<AlertDetailScreen>
       spacing: 8,
       runSpacing: 8,
       children: [
-        _actionChip(
+        V2GlassChip(
           icon: Icons.check_circle_outline_rounded,
           label: 'Acknowledge',
-          color: const Color(0xFF00D4FF),
+          color: AppColors.cyan,
           onTap: () => _showSnack('Alert acknowledged'),
         ),
-        _actionChip(
+        V2GlassChip(
           icon: Icons.arrow_upward_rounded,
           label: 'Escalate',
-          color: const Color(0xFFFFA800),
+          color: AppColors.high,
           onTap: () => _showConfirmDialog(
             'Escalate Alert',
             'Escalate this alert to T3 analyst?',
             () => _showSnack('Escalated to T3'),
           ),
         ),
-        _actionChip(
+        V2GlassChip(
           icon: Icons.note_add_outlined,
           label: 'Add Note',
-          color: Colors.white.withValues(alpha: 0.6),
-          onTap: () {
-            _noteFocus.requestFocus();
-          },
+          color: AppColors.textSecond,
+          onTap: () => _noteFocus.requestFocus(),
         ),
-        _actionChip(
+        V2GlassChip(
           icon: Icons.auto_awesome_rounded,
           label: 'Ask AI',
-          color: const Color(0xFF7C4DFF),
+          color: AppColors.primary,
           onTap: () => context.push(
             RoutePaths.aiChat,
             extra: ChatContext(
@@ -586,17 +586,16 @@ class _AlertDetailScreenState extends State<AlertDetailScreen>
           ),
         ),
         if (_userTier == _UserTier.t3) ...[
-          _actionChip(
+          V2GlassChip(
             icon: Icons.person_add_alt_1_rounded,
             label: 'Assign',
-            color: const Color(0xFF7C4DFF),
+            color: AppColors.primary,
             onTap: () => _showSnack('Assign dialog — coming soon'),
           ),
-          _actionChip(
+          V2DangerButton(
+            label: 'Close alert',
             icon: Icons.cancel_outlined,
-            label: 'Close',
-            color: const Color(0xFF00C896),
-            onTap: () => _showConfirmDialog(
+            onPressed: () => _showConfirmDialog(
               'Close Alert',
               'Close this alert? Select a reason:',
               () {
@@ -606,44 +605,13 @@ class _AlertDetailScreenState extends State<AlertDetailScreen>
             ),
           ),
           if (_a.source == 'EDR' || _a.source == 'SIEM')
-            _actionChip(
-              icon: Icons.play_arrow_rounded,
+            V2PrimaryButton(
               label: 'Run Playbook',
-              color: const Color(0xFF1E5EFF),
-              onTap: () => _showSnack('Playbook triggered'),
+              icon: Icons.play_arrow_rounded,
+              onPressed: () => _showSnack('Playbook triggered'),
             ),
         ],
       ],
-    );
-  }
-
-  Widget _actionChip({
-    required IconData icon,
-    required String label,
-    required Color color,
-    required VoidCallback onTap,
-  }) {
-    return GestureDetector(
-      onTap: onTap,
-      child: V2GlassCard(
-        borderRadius: 12,
-        padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 10),
-        child: Row(
-          mainAxisSize: MainAxisSize.min,
-          children: [
-            Icon(icon, size: 15, color: color),
-            const SizedBox(width: 6),
-            Text(
-              label,
-              style: TextStyle(
-                fontSize: 12,
-                fontWeight: FontWeight.w600,
-                color: color,
-              ),
-            ),
-          ],
-        ),
-      ),
     );
   }
 
@@ -651,7 +619,7 @@ class _AlertDetailScreenState extends State<AlertDetailScreen>
     ScaffoldMessenger.of(context).showSnackBar(
       SnackBar(
         content: Text(msg),
-        backgroundColor: const Color(0xFF0A0E1F),
+        backgroundColor: AppColors.canvas,
         behavior: SnackBarBehavior.floating,
         shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12)),
       ),
@@ -662,7 +630,7 @@ class _AlertDetailScreenState extends State<AlertDetailScreen>
     showDialog(
       context: context,
       builder: (_) => AlertDialog(
-        backgroundColor: const Color(0xFF0F1328),
+        backgroundColor: AppColors.surface,
         shape: RoundedRectangleBorder(
           borderRadius: BorderRadius.circular(20),
           side: BorderSide(color: Colors.white.withValues(alpha: 0.08)),
@@ -690,7 +658,7 @@ class _AlertDetailScreenState extends State<AlertDetailScreen>
             },
             child: const Text('Confirm',
                 style: TextStyle(
-                    color: Color(0xFF00D4FF), fontWeight: FontWeight.w700)),
+                    color: AppColors.primary, fontWeight: FontWeight.w700)),
           ),
         ],
       ),
@@ -736,11 +704,11 @@ class _AlertDetailScreenState extends State<AlertDetailScreen>
                     shape: BoxShape.circle,
                     color: isSystem
                         ? Colors.white.withValues(alpha: 0.06)
-                        : const Color(0xFF1E5EFF).withValues(alpha: 0.20),
+                        : AppColors.primary.withValues(alpha: 0.20),
                     border: Border.all(
                       color: isSystem
                           ? Colors.white.withValues(alpha: 0.10)
-                          : const Color(0xFF1E5EFF).withValues(alpha: 0.30),
+                          : AppColors.primary.withValues(alpha: 0.30),
                     ),
                   ),
                   child: Center(
@@ -822,7 +790,7 @@ class _AlertDetailScreenState extends State<AlertDetailScreen>
       padding: EdgeInsets.fromLTRB(
           20, 10, 20, MediaQuery.of(context).viewInsets.bottom + 16),
       decoration: BoxDecoration(
-        color: const Color(0xFF060A18).withValues(alpha: 0.85),
+        color: AppColors.canvas.withValues(alpha: 0.90),
         border: Border(
           top: BorderSide(color: Colors.white.withValues(alpha: 0.06)),
         ),
@@ -876,15 +844,14 @@ class _AlertDetailScreenState extends State<AlertDetailScreen>
                 height: 42,
                 decoration: BoxDecoration(
                   borderRadius: BorderRadius.circular(14),
-                  gradient: LinearGradient(
-                    colors: [
-                      const Color(0xFF2563EB).withValues(alpha: 0.50),
-                      const Color(0xFF1040BB).withValues(alpha: 0.35),
-                    ],
-                  ),
-                  border: Border.all(
-                    color: const Color(0xFF60A5FA).withValues(alpha: 0.20),
-                  ),
+                  color: AppColors.primary,
+                  boxShadow: [
+                    BoxShadow(
+                      color: AppColors.primary.withValues(alpha: 0.30),
+                      blurRadius: 8,
+                      offset: const Offset(0, 2),
+                    ),
+                  ],
                 ),
                 child: const Icon(Icons.send_rounded,
                     color: Colors.white, size: 18),

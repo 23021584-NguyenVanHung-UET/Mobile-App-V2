@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import '../../../../shared/theme/app_colors.dart';
 import 'package:go_router/go_router.dart';
 
 import '../../../../shared/widgets/v2_glass_card.dart';
@@ -270,7 +271,7 @@ class _SoarTicketsScreenState extends State<SoarTicketsScreen>
 
   Widget _buildBackground() {
     return Container(
-      color: const Color(0xFF020610),
+      color: AppColors.canvas,
       child: AnimatedBuilder(
         animation: Listenable.merge([_blobA, _blobB, _blobC]),
         builder: (context, _) {
@@ -352,7 +353,7 @@ class _SoarTicketsScreenState extends State<SoarTicketsScreen>
             padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 3),
             decoration: BoxDecoration(
               borderRadius: BorderRadius.circular(10),
-              color: const Color(0xFF1E5EFF).withValues(alpha: 0.20),
+              color: AppColors.primary.withValues(alpha: 0.20),
             ),
             child: Text(
               '${_mockTickets.length}',
@@ -391,8 +392,8 @@ class _SoarTicketsScreenState extends State<SoarTicketsScreen>
           final label = _filters[i];
           final selected = _activeFilter == i;
           final color = i == 3
-              ? const Color(0xFFFF2D55)
-              : const Color(0xFF00D4FF);
+              ? AppColors.critical
+              : AppColors.cyan;
           return GestureDetector(
             onTap: () => setState(() => _activeFilter = i),
             child: AnimatedContainer(
@@ -457,14 +458,14 @@ class _SoarTicketsScreenState extends State<SoarTicketsScreen>
 
   Widget _ticketCard(_Ticket t) {
     final sevColor = t.severity == 'HIGH'
-        ? const Color(0xFFFF334B)
-        : const Color(0xFFFFA800);
+        ? AppColors.critical
+        : AppColors.high;
     final slaColor = t.sla == 'BREACHED'
-        ? const Color(0xFFFF2D55)
-        : const Color(0xFF00C896);
+        ? AppColors.critical
+        : AppColors.healthy;
     final soarColor = t.soarStatus == 'COMPLETED'
-        ? const Color(0xFF00C896)
-        : const Color(0xFFFFA800);
+        ? AppColors.healthy
+        : AppColors.high;
 
     return GestureDetector(
       onTap: () => _showExecutionSheet(t),
@@ -606,7 +607,7 @@ class _SoarTicketsScreenState extends State<SoarTicketsScreen>
           maxHeight: MediaQuery.of(context).size.height * 0.65,
         ),
         decoration: BoxDecoration(
-          color: const Color(0xFF0A0E1F),
+          color: AppColors.canvas,
           borderRadius:
               const BorderRadius.vertical(top: Radius.circular(24)),
           border: Border.all(
@@ -647,13 +648,13 @@ class _SoarTicketsScreenState extends State<SoarTicketsScreen>
 
   Widget _executionRow(_Execution e) {
     final statusColor = e.status == 'COMPLETED'
-        ? const Color(0xFF00C896)
+        ? AppColors.healthy
         : e.status == 'PARTIAL'
-            ? const Color(0xFFFFA800)
-            : const Color(0xFFFF2D55);
+            ? AppColors.high
+            : AppColors.critical;
     final modeColor = e.mode == 'AUTOMATIC'
-        ? const Color(0xFF00C896)
-        : const Color(0xFFFFA800);
+        ? AppColors.healthy
+        : AppColors.high;
 
     return Padding(
       padding: const EdgeInsets.only(bottom: 12),

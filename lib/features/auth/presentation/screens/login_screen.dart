@@ -1,5 +1,6 @@
 import 'dart:ui';
 import 'package:flutter/material.dart';
+import '../../../../shared/theme/app_colors.dart';
 import 'package:go_router/go_router.dart';
 
 import '../../../../app/router/route_names.dart';
@@ -84,7 +85,7 @@ class _LoginScreenState extends State<LoginScreen>
 
   Widget _buildBackground() {
     return Container(
-      color: const Color(0xFF020610),
+      color: AppColors.canvas,
       child: AnimatedBuilder(
         animation: Listenable.merge([_blobA, _blobB, _blobC]),
         builder: (context, _) {
@@ -158,7 +159,7 @@ class _LoginScreenState extends State<LoginScreen>
           decoration: BoxDecoration(
             boxShadow: [
               BoxShadow(
-                color: const Color(0xFF1E5EFF).withValues(alpha: 0.20),
+                color: AppColors.primary.withValues(alpha: 0.20),
                 blurRadius: 32,
                 spreadRadius: 0,
               ),
@@ -378,12 +379,12 @@ class _LoginScreenState extends State<LoginScreen>
               ),
               boxShadow: [
                 BoxShadow(
-                  color: const Color(0xFF1E5EFF).withValues(alpha: 0.25),
+                  color: AppColors.primary.withValues(alpha: 0.25),
                   blurRadius: 24,
                   offset: const Offset(0, 6),
                 ),
                 BoxShadow(
-                  color: const Color(0xFF1E5EFF).withValues(alpha: 0.08),
+                  color: AppColors.primary.withValues(alpha: 0.08),
                   blurRadius: 8,
                   offset: const Offset(0, 1),
                 ),

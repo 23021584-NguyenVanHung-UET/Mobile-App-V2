@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import '../../../../shared/theme/app_colors.dart';
 import 'package:go_router/go_router.dart';
 
 import '../../../../app/router/route_names.dart';
@@ -170,7 +171,7 @@ class _ChatSessionsScreenState extends State<ChatSessionsScreen>
                   ),
                   boxShadow: [
                     BoxShadow(
-                      color: const Color(0xFF1E5EFF).withValues(alpha: 0.30),
+                      color: AppColors.primary.withValues(alpha: 0.30),
                       blurRadius: 20,
                       offset: const Offset(0, 6),
                     ),
@@ -206,7 +207,7 @@ class _ChatSessionsScreenState extends State<ChatSessionsScreen>
 
   Widget _buildBackground() {
     return Container(
-      color: const Color(0xFF020610),
+      color: AppColors.canvas,
       child: AnimatedBuilder(
         animation: Listenable.merge([_blobA, _blobB, _blobC]),
         builder: (context, _) {
@@ -275,7 +276,7 @@ class _ChatSessionsScreenState extends State<ChatSessionsScreen>
             padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 3),
             decoration: BoxDecoration(
               borderRadius: BorderRadius.circular(10),
-              color: const Color(0xFF7C4DFF).withValues(alpha: 0.20),
+              color: AppColors.primary.withValues(alpha: 0.20),
             ),
             child: Text(
               '${_mockSessions.length}',
@@ -337,7 +338,7 @@ class _ChatSessionsScreenState extends State<ChatSessionsScreen>
           width: 3,
           height: 14,
           decoration: BoxDecoration(
-            color: const Color(0xFF00D4FF),
+            color: AppColors.cyan,
             borderRadius: BorderRadius.circular(2),
           ),
         ),
@@ -375,7 +376,7 @@ class _ChatSessionsScreenState extends State<ChatSessionsScreen>
                         const EdgeInsets.symmetric(horizontal: 6, vertical: 2),
                     decoration: BoxDecoration(
                       borderRadius: BorderRadius.circular(5),
-                      color: const Color(0xFF7C4DFF).withValues(alpha: 0.15),
+                      color: AppColors.primary.withValues(alpha: 0.15),
                     ),
                     child: Text(
                       session.linkedAlert ?? session.linkedTask ?? '',

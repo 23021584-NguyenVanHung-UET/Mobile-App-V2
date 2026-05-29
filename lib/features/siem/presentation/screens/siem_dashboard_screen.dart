@@ -1,6 +1,7 @@
 import 'dart:math';
 
 import 'package:flutter/material.dart';
+import '../../../../shared/theme/app_colors.dart';
 import 'package:go_router/go_router.dart';
 
 import '../../../../shared/widgets/v2_glass_card.dart';
@@ -14,8 +15,8 @@ class SiemDashboardScreen extends StatefulWidget {
 
 class _SiemDashboardScreenState extends State<SiemDashboardScreen>
     with TickerProviderStateMixin {
-  static const _cyan = Color(0xFF00D4FF);
-  static const _blue = Color(0xFF1E5EFF);
+  static const _cyan = AppColors.cyan;
+  static const _blue = AppColors.primary;
 
   late final AnimationController _blobA;
   late final AnimationController _blobB;
@@ -86,7 +87,7 @@ class _SiemDashboardScreenState extends State<SiemDashboardScreen>
 
   Widget _buildBackground() {
     return Container(
-      color: const Color(0xFF020610),
+      color: AppColors.canvas,
       child: AnimatedBuilder(
         animation: Listenable.merge([_blobA, _blobB, _blobC]),
         builder: (context, _) {
@@ -282,7 +283,7 @@ class _SiemDashboardScreenState extends State<SiemDashboardScreen>
                 value: '22',
                 label: 'High Severity',
                 icon: Icons.error_outline_rounded,
-                color: const Color(0xFFFF334B),
+                color: AppColors.critical,
               ),
             ),
           ],
@@ -295,7 +296,7 @@ class _SiemDashboardScreenState extends State<SiemDashboardScreen>
                 value: '169',
                 label: 'Medium',
                 icon: Icons.warning_amber_rounded,
-                color: const Color(0xFFFFA800),
+                color: AppColors.high,
               ),
             ),
             const SizedBox(width: 10),
@@ -418,7 +419,7 @@ class _SiemDashboardScreenState extends State<SiemDashboardScreen>
   Widget _alertCard(
       String severity, String msg, String src, String dst, String time) {
     final isHigh = severity == 'HIGH';
-    final color = isHigh ? const Color(0xFFFF334B) : const Color(0xFFFFA800);
+    final color = isHigh ? AppColors.critical : AppColors.high;
 
     return GestureDetector(
       onTap: () {},
@@ -630,11 +631,11 @@ class _SiemDashboardScreenState extends State<SiemDashboardScreen>
 
   Widget _buildDonutSection() {
     const segments = <(String, double, Color)>[
-      ('Attempted Recon', 0.32, Color(0xFF1E5EFF)),
-      ('Trojan Activity', 0.24, Color(0xFFFF334B)),
-      ('Web App Attack', 0.18, Color(0xFFFFA800)),
-      ('Misc Attack', 0.14, Color(0xFF7C4DFF)),
-      ('Policy Violation', 0.12, Color(0xFF00C896)),
+      ('Attempted Recon', 0.32, AppColors.primary),
+      ('Trojan Activity', 0.24, AppColors.critical),
+      ('Web App Attack', 0.18, AppColors.high),
+      ('Misc Attack', 0.14, AppColors.primary),
+      ('Policy Violation', 0.12, AppColors.healthy),
     ];
 
     return V2GlassCard(

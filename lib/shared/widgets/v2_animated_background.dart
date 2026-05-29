@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import '../theme/app_colors.dart';
 
 /// Reusable animated blob background used across all V2 screens.
 ///
@@ -52,7 +53,7 @@ class _V2AnimatedBackgroundState extends State<V2AnimatedBackground>
   @override
   Widget build(BuildContext context) {
     return Container(
-      color: const Color(0xFF020610),
+      color: AppColors.canvas,
       child: AnimatedBuilder(
         animation: Listenable.merge([_blobA, _blobB, _blobC]),
         builder: (context, _) {

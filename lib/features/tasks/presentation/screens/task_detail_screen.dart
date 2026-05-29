@@ -2,6 +2,8 @@ import 'package:flutter/material.dart';
 import 'package:go_router/go_router.dart';
 
 import '../../../../app/router/route_names.dart';
+import '../../../../shared/theme/app_colors.dart';
+import '../../../../shared/widgets/v2_buttons.dart';
 import '../../../../shared/widgets/v2_glass_card.dart';
 import '../../../ai_chat/presentation/screens/chat_screen.dart';
 import 'tasks_screen.dart';
@@ -64,10 +66,10 @@ class _TaskDetailScreenState extends State<TaskDetailScreen>
   Color get _pColor => priorityColor(_t.priority);
 
   Color get _slaColor => _t.isOverdue
-      ? const Color(0xFFFF2D55)
+      ? AppColors.critical
       : _t.slaPct >= 0.80
-          ? const Color(0xFFFFA800)
-          : const Color(0xFF00C896);
+          ? AppColors.high
+          : AppColors.healthy;
 
   @override
   Widget build(BuildContext context) {
@@ -101,7 +103,7 @@ class _TaskDetailScreenState extends State<TaskDetailScreen>
 
   Widget _buildBackground() {
     return Container(
-      color: const Color(0xFF020610),
+      color: AppColors.canvas,
       child: AnimatedBuilder(
         animation: Listenable.merge([_blobA, _blobB, _blobC]),
         builder: (context, _) {
@@ -255,7 +257,7 @@ class _TaskDetailScreenState extends State<TaskDetailScreen>
           width: 3,
           height: 14,
           decoration: BoxDecoration(
-            color: const Color(0xFF00D4FF),
+            color: AppColors.cyan,
             borderRadius: BorderRadius.circular(2),
           ),
         ),
@@ -317,16 +319,16 @@ class _TaskDetailScreenState extends State<TaskDetailScreen>
             children: [
               _chipBadge(workflowLabel(_t.workflow), wColor),
               const SizedBox(width: 8),
-              _chipBadge(_t.source, const Color(0xFF1E5EFF)),
+              _chipBadge(_t.source, AppColors.primary),
               const Spacer(),
               Container(
                 width: 26,
                 height: 26,
                 decoration: BoxDecoration(
                   shape: BoxShape.circle,
-                  color: const Color(0xFF1E5EFF).withValues(alpha: 0.20),
+                  color: AppColors.primary.withValues(alpha: 0.20),
                   border: Border.all(
-                      color: const Color(0xFF1E5EFF).withValues(alpha: 0.30)),
+                      color: AppColors.primary.withValues(alpha: 0.30)),
                 ),
                 child: Center(
                   child: Text(
@@ -376,7 +378,7 @@ class _TaskDetailScreenState extends State<TaskDetailScreen>
 
   Widget _buildSlaBlock() {
     final borderColor = _t.isOverdue
-        ? const Color(0xFFFF2D55).withValues(alpha: 0.30)
+        ? AppColors.critical.withValues(alpha: 0.30)
         : Colors.white.withValues(alpha: 0.14);
 
     return Container(
@@ -512,7 +514,7 @@ class _TaskDetailScreenState extends State<TaskDetailScreen>
                     child: Container(
                       height: 2,
                       color: i < currentIdx
-                          ? const Color(0xFF00C896).withValues(alpha: 0.5)
+                          ? AppColors.healthy.withValues(alpha: 0.5)
                           : Colors.white.withValues(alpha: 0.08),
                     ),
                   ),
@@ -530,7 +532,7 @@ class _TaskDetailScreenState extends State<TaskDetailScreen>
     final isDone = idx < currentIdx;
     final isCurrent = idx == currentIdx;
     final color = isDone
-        ? const Color(0xFF00C896)
+        ? AppColors.healthy
         : isCurrent
             ? workflowColor(step)
             : Colors.white.withValues(alpha: 0.15);
@@ -574,14 +576,14 @@ class _TaskDetailScreenState extends State<TaskDetailScreen>
         mainAxisAlignment: MainAxisAlignment.center,
         children: [
           Icon(Icons.check_circle_rounded,
-              size: 16, color: const Color(0xFF00C896).withValues(alpha: 0.7)),
+              size: 16, color: AppColors.healthy.withValues(alpha: 0.7)),
           const SizedBox(width: 6),
           Text(
             'Task completed',
             style: TextStyle(
               fontSize: 13,
               fontWeight: FontWeight.w600,
-              color: const Color(0xFF00C896).withValues(alpha: 0.8),
+              color: AppColors.healthy.withValues(alpha: 0.8),
             ),
           ),
         ],
@@ -599,30 +601,10 @@ class _TaskDetailScreenState extends State<TaskDetailScreen>
                 _showResolveDialog();
               }
             },
-            child: V2GlassCard(
-              borderRadius: 12,
-              child: Container(
-                height: 42,
-                decoration: BoxDecoration(
-                  borderRadius: BorderRadius.circular(12),
-                  gradient: LinearGradient(
-                    colors: [
-                      const Color(0xFF2563EB).withValues(alpha: 0.40),
-                      const Color(0xFF1040BB).withValues(alpha: 0.25),
-                    ],
-                  ),
-                ),
-                child: Center(
-                  child: Text(
-                    isOpen ? 'Start Working' : 'Mark Resolved',
-                    style: const TextStyle(
-                      fontSize: 13,
-                      fontWeight: FontWeight.w700,
-                      color: Colors.white,
-                    ),
-                  ),
-                ),
-              ),
+            child: V2PrimaryButton(
+              label: isOpen ? 'Start Working' : 'Mark Resolved',
+              icon: isOpen ? Icons.play_arrow_rounded : Icons.check_rounded,
+              expanded: true,
             ),
           ),
         ),
@@ -636,7 +618,7 @@ class _TaskDetailScreenState extends State<TaskDetailScreen>
                 width: 42,
                 height: 42,
                 child: Icon(Icons.person_add_alt_1_rounded,
-                    color: const Color(0xFF7C4DFF).withValues(alpha: 0.7),
+                    color: AppColors.primary.withValues(alpha: 0.7),
                     size: 18),
               ),
             ),
@@ -654,7 +636,7 @@ class _TaskDetailScreenState extends State<TaskDetailScreen>
                 width: 42,
                 height: 42,
                 child: Icon(Icons.arrow_upward_rounded,
-                    color: const Color(0xFFFFA800).withValues(alpha: 0.7),
+                    color: AppColors.high.withValues(alpha: 0.7),
                     size: 18),
               ),
             ),
@@ -805,17 +787,17 @@ class _TaskDetailScreenState extends State<TaskDetailScreen>
               decoration: BoxDecoration(
                 borderRadius: BorderRadius.circular(6),
                 color: checked
-                    ? const Color(0xFF00C896).withValues(alpha: 0.25)
+                    ? AppColors.healthy.withValues(alpha: 0.25)
                     : Colors.white.withValues(alpha: 0.04),
                 border: Border.all(
                   color: checked
-                      ? const Color(0xFF00C896).withValues(alpha: 0.50)
+                      ? AppColors.healthy.withValues(alpha: 0.50)
                       : Colors.white.withValues(alpha: 0.15),
                 ),
               ),
               child: checked
                   ? const Icon(Icons.check_rounded,
-                      size: 13, color: Color(0xFF00C896))
+                      size: 13, color: AppColors.healthy)
                   : null,
             ),
             const SizedBox(width: 12),
@@ -855,23 +837,23 @@ class _TaskDetailScreenState extends State<TaskDetailScreen>
       spacing: 8,
       runSpacing: 8,
       children: [
-        _actionChip(
-          Icons.link_rounded,
-          'View Alert',
-          const Color(0xFF00D4FF),
-          () => _showSnack('Navigating to linked alert'),
+        V2GlassChip(
+          icon: Icons.link_rounded,
+          label: 'View Alert',
+          color: AppColors.cyan,
+          onTap: () => _showSnack('Navigating to linked alert'),
         ),
-        _actionChip(
-          Icons.note_add_outlined,
-          'Add Note',
-          Colors.white.withValues(alpha: 0.6),
-          () => _showSnack('Note dialog — coming soon'),
+        V2GlassChip(
+          icon: Icons.note_add_outlined,
+          label: 'Add Note',
+          color: AppColors.textSecond,
+          onTap: () => _showSnack('Note dialog — coming soon'),
         ),
-        _actionChip(
-          Icons.auto_awesome_rounded,
-          'Ask AI',
-          const Color(0xFF7C4DFF),
-          () => context.push(
+        V2GlassChip(
+          icon: Icons.auto_awesome_rounded,
+          label: 'Ask AI',
+          color: AppColors.primary,
+          onTap: () => context.push(
             RoutePaths.aiChat,
             extra: ChatContext(
               contextLabel: _t.id,
@@ -880,39 +862,12 @@ class _TaskDetailScreenState extends State<TaskDetailScreen>
           ),
         ),
         if (_t.isOverdue)
-          _actionChip(
-            Icons.warning_amber_rounded,
-            'Breach Reason',
-            const Color(0xFFFF2D55),
-            () => _showSnack('Breach reason required before resolve'),
+          V2DangerButton(
+            label: 'Breach Reason',
+            icon: Icons.warning_amber_rounded,
+            onPressed: () => _showSnack('Breach reason required before resolve'),
           ),
       ],
-    );
-  }
-
-  Widget _actionChip(
-      IconData icon, String label, Color color, VoidCallback onTap) {
-    return GestureDetector(
-      onTap: onTap,
-      child: V2GlassCard(
-        borderRadius: 12,
-        padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 10),
-        child: Row(
-          mainAxisSize: MainAxisSize.min,
-          children: [
-            Icon(icon, size: 15, color: color),
-            const SizedBox(width: 6),
-            Text(
-              label,
-              style: TextStyle(
-                fontSize: 12,
-                fontWeight: FontWeight.w600,
-                color: color,
-              ),
-            ),
-          ],
-        ),
-      ),
     );
   }
 
@@ -968,8 +923,8 @@ class _TaskDetailScreenState extends State<TaskDetailScreen>
     final (IconData icon, Color color) = switch (type) {
       _AuditType.status => (Icons.swap_horiz_rounded, const Color(0xFF8B95FF)),
       _AuditType.note => (Icons.edit_note_rounded, Colors.white.withValues(alpha: 0.5)),
-      _AuditType.assignment => (Icons.person_add_alt_1_rounded, const Color(0xFF1E5EFF)),
-      _AuditType.sla => (Icons.schedule_rounded, const Color(0xFFFFA800)),
+      _AuditType.assignment => (Icons.person_add_alt_1_rounded, AppColors.primary),
+      _AuditType.sla => (Icons.schedule_rounded, AppColors.high),
     };
 
     return IntrinsicHeight(
@@ -1053,7 +1008,7 @@ class _TaskDetailScreenState extends State<TaskDetailScreen>
     ScaffoldMessenger.of(context).showSnackBar(
       SnackBar(
         content: Text(msg),
-        backgroundColor: const Color(0xFF0A0E1F),
+        backgroundColor: AppColors.canvas,
         behavior: SnackBarBehavior.floating,
         shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12)),
       ),
@@ -1092,7 +1047,7 @@ class _TaskDetailScreenState extends State<TaskDetailScreen>
             },
             child: const Text('Confirm',
                 style: TextStyle(
-                    color: Color(0xFF00D4FF),
+                    color: AppColors.cyan,
                     fontWeight: FontWeight.w700)),
           ),
         ],
@@ -1161,7 +1116,7 @@ class _TaskDetailScreenState extends State<TaskDetailScreen>
             },
             child: const Text('Resolve',
                 style: TextStyle(
-                    color: Color(0xFF00C896),
+                    color: AppColors.healthy,
                     fontWeight: FontWeight.w700)),
           ),
         ],

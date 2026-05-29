@@ -1,6 +1,7 @@
 import 'dart:math';
 
 import 'package:flutter/material.dart';
+import '../../../../shared/theme/app_colors.dart';
 import 'package:go_router/go_router.dart';
 
 import '../../../../app/router/route_names.dart';
@@ -84,7 +85,7 @@ class _SoarDashboardScreenState extends State<SoarDashboardScreen>
 
   Widget _buildBackground() {
     return Container(
-      color: const Color(0xFF020610),
+      color: AppColors.canvas,
       child: AnimatedBuilder(
         animation: Listenable.merge([_blobA, _blobB, _blobC]),
         builder: (context, _) {
@@ -176,9 +177,9 @@ class _SoarDashboardScreenState extends State<SoarDashboardScreen>
             padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 5),
             decoration: BoxDecoration(
               borderRadius: BorderRadius.circular(10),
-              color: const Color(0xFF00C896).withValues(alpha: 0.15),
+              color: AppColors.healthy.withValues(alpha: 0.15),
               border: Border.all(
-                  color: const Color(0xFF00C896).withValues(alpha: 0.30)),
+                  color: AppColors.healthy.withValues(alpha: 0.30)),
             ),
             child: Row(
               mainAxisSize: MainAxisSize.min,
@@ -188,7 +189,7 @@ class _SoarDashboardScreenState extends State<SoarDashboardScreen>
                   height: 6,
                   decoration: const BoxDecoration(
                     shape: BoxShape.circle,
-                    color: Color(0xFF00C896),
+                    color: AppColors.healthy,
                   ),
                 ),
                 const SizedBox(width: 6),
@@ -197,7 +198,7 @@ class _SoarDashboardScreenState extends State<SoarDashboardScreen>
                   style: TextStyle(
                     fontSize: 10,
                     fontWeight: FontWeight.w700,
-                    color: Color(0xFF00C896),
+                    color: AppColors.healthy,
                   ),
                 ),
               ],
@@ -243,7 +244,7 @@ class _SoarDashboardScreenState extends State<SoarDashboardScreen>
           width: 3,
           height: 14,
           decoration: BoxDecoration(
-            color: const Color(0xFF00D4FF),
+            color: AppColors.cyan,
             borderRadius: BorderRadius.circular(2),
           ),
         ),
@@ -266,17 +267,17 @@ class _SoarDashboardScreenState extends State<SoarDashboardScreen>
   Widget _buildSummaryCards() {
     const cards = <(String, String, String, IconData, Color)>[
       ('4,466', 'IDR Tickets', 'Exec: 4,431 runs', Icons.shield_outlined,
-          Color(0xFF1E5EFF)),
+          AppColors.primary),
       ('3,793', 'Completed', '85% success rate',
-          Icons.check_circle_outline_rounded, Color(0xFF00C896)),
+          Icons.check_circle_outline_rounded, AppColors.healthy),
       ('650', 'Partial', '15% of total', Icons.warning_amber_rounded,
-          Color(0xFFFFA800)),
+          AppColors.high),
       ('0', 'Failed', 'Breached: 4,451', Icons.cancel_outlined,
-          Color(0xFFFF2D55)),
+          AppColors.critical),
       ('42,345', 'Actions Run', 'OK 32,150 / Fail 685',
-          Icons.play_arrow_rounded, Color(0xFF7C4DFF)),
+          Icons.play_arrow_rounded, AppColors.primary),
       ('38.6s', 'Avg Duration', 'Max: 4m 45s', Icons.timer_outlined,
-          Color(0xFF00D4FF)),
+          AppColors.cyan),
     ];
 
     return Column(
@@ -353,9 +354,9 @@ class _SoarDashboardScreenState extends State<SoarDashboardScreen>
 
   Widget _buildSlaStatus() {
     const bars = <(String, int, Color)>[
-      ('Breached', 5200, Color(0xFFFF2D55)),
-      ('Warning', 800, Color(0xFFFFA800)),
-      ('On Track', 120, Color(0xFF00C896)),
+      ('Breached', 5200, AppColors.critical),
+      ('Warning', 800, AppColors.high),
+      ('On Track', 120, AppColors.healthy),
     ];
     const maxVal = 5200;
 
@@ -432,9 +433,9 @@ class _SoarDashboardScreenState extends State<SoarDashboardScreen>
 
   Widget _buildSeverityDonut() {
     const segments = <(String, double, int, Color)>[
-      ('High', 0.7947, 3549, Color(0xFFFF334B)),
-      ('Medium', 0.2044, 913, Color(0xFFFFA800)),
-      ('Low', 0.0009, 4, Color(0xFF00D4FF)),
+      ('High', 0.7947, 3549, AppColors.critical),
+      ('Medium', 0.2044, 913, AppColors.high),
+      ('Low', 0.0009, 4, AppColors.cyan),
     ];
 
     return V2GlassCard(
@@ -521,11 +522,11 @@ class _SoarDashboardScreenState extends State<SoarDashboardScreen>
   Widget _buildModuleCards() {
     final modules = <(String, String, IconData, Color, String)>[
       ('Engine Status', 'Uptime 44d 14h · 4 workers',
-          Icons.settings_rounded, const Color(0xFF00C896), RoutePaths.soarEngine),
+          Icons.settings_rounded, AppColors.healthy, RoutePaths.soarEngine),
       ('IDR Tickets', '4,466 total · 8 recent',
-          Icons.receipt_long_rounded, const Color(0xFF1E5EFF), RoutePaths.soarTickets),
+          Icons.receipt_long_rounded, AppColors.primary, RoutePaths.soarTickets),
       ('Analytics', 'Source IPs · Actions · Playbooks',
-          Icons.analytics_rounded, const Color(0xFF7C4DFF), RoutePaths.soarAnalytics),
+          Icons.analytics_rounded, AppColors.primary, RoutePaths.soarAnalytics),
     ];
 
     return Column(

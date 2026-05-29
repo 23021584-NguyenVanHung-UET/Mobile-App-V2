@@ -2,6 +2,7 @@ import 'dart:math';
 import 'dart:ui' as ui;
 
 import 'package:flutter/material.dart';
+import '../../../../shared/theme/app_colors.dart';
 
 class ConnectionPainter extends CustomPainter {
   /// Each edge: (fromCenter, fromRadius, toCenter, toRadius)
@@ -9,7 +10,7 @@ class ConnectionPainter extends CustomPainter {
   final List<(Offset, double, Offset, double)> edges;
   final double flow;
 
-  static const _cyan = Color(0xFF00D4FF);
+  static final _cyan = AppColors.cyan;
 
   ConnectionPainter({required this.edges, required this.flow});
 

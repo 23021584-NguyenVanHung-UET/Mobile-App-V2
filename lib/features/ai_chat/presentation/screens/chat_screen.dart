@@ -1,6 +1,7 @@
 import 'dart:async';
 
 import 'package:flutter/material.dart';
+import '../../../../shared/theme/app_colors.dart';
 import 'package:flutter/services.dart';
 import 'package:go_router/go_router.dart';
 
@@ -205,7 +206,7 @@ class _ChatScreenState extends State<ChatScreen>
 
   Widget _buildBackground() {
     return Container(
-      color: const Color(0xFF020610),
+      color: AppColors.canvas,
       child: AnimatedBuilder(
         animation: Listenable.merge([_blobA, _blobB, _blobC]),
         builder: (context, _) {
@@ -283,12 +284,12 @@ class _ChatScreenState extends State<ChatScreen>
                 begin: Alignment.topLeft,
                 end: Alignment.bottomRight,
                 colors: [
-                  const Color(0xFF7C4DFF).withValues(alpha: 0.40),
-                  const Color(0xFF1E5EFF).withValues(alpha: 0.30),
+                  AppColors.primary.withValues(alpha: 0.40),
+                  AppColors.primary.withValues(alpha: 0.30),
                 ],
               ),
               border: Border.all(
-                color: const Color(0xFF7C4DFF).withValues(alpha: 0.30),
+                color: AppColors.primary.withValues(alpha: 0.30),
               ),
             ),
             child: const Icon(Icons.auto_awesome_rounded,
@@ -311,7 +312,7 @@ class _ChatScreenState extends State<ChatScreen>
                   'Security analysis',
                   style: TextStyle(
                     fontSize: 11,
-                    color: Color(0xFF00C896),
+                    color: AppColors.healthy,
                   ),
                 ),
               ],
@@ -328,9 +329,9 @@ class _ChatScreenState extends State<ChatScreen>
 
   Widget _buildRateIndicator() {
     final color = _remaining <= 3
-        ? const Color(0xFFFF2D55)
+        ? AppColors.critical
         : _remaining <= 10
-            ? const Color(0xFFFFA800)
+            ? AppColors.high
             : Colors.white.withValues(alpha: 0.30);
 
     return Container(
@@ -362,9 +363,9 @@ class _ChatScreenState extends State<ChatScreen>
         padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 10),
         decoration: BoxDecoration(
           borderRadius: BorderRadius.circular(12),
-          color: const Color(0xFF7C4DFF).withValues(alpha: 0.10),
+          color: AppColors.primary.withValues(alpha: 0.10),
           border: Border.all(
-              color: const Color(0xFF7C4DFF).withValues(alpha: 0.20)),
+              color: AppColors.primary.withValues(alpha: 0.20)),
         ),
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.start,
@@ -431,7 +432,7 @@ class _ChatScreenState extends State<ChatScreen>
           children: [
             Icon(Icons.auto_awesome_rounded,
                 size: 40,
-                color: const Color(0xFF7C4DFF).withValues(alpha: 0.25)),
+                color: AppColors.primary.withValues(alpha: 0.25)),
             const SizedBox(height: 12),
             Text(
               _hasContext
@@ -477,8 +478,8 @@ class _ChatScreenState extends State<ChatScreen>
                 shape: BoxShape.circle,
                 gradient: LinearGradient(
                   colors: [
-                    const Color(0xFF7C4DFF).withValues(alpha: 0.35),
-                    const Color(0xFF1E5EFF).withValues(alpha: 0.25),
+                    AppColors.primary.withValues(alpha: 0.35),
+                    AppColors.primary.withValues(alpha: 0.25),
                   ],
                 ),
               ),
@@ -505,11 +506,11 @@ class _ChatScreenState extends State<ChatScreen>
                           Radius.circular(msg.isUser ? 4 : 16),
                     ),
                     color: msg.isUser
-                        ? const Color(0xFF1E5EFF).withValues(alpha: 0.25)
+                        ? AppColors.primary.withValues(alpha: 0.25)
                         : Colors.white.withValues(alpha: 0.05),
                     border: Border.all(
                       color: msg.isUser
-                          ? const Color(0xFF1E5EFF).withValues(alpha: 0.30)
+                          ? AppColors.primary.withValues(alpha: 0.30)
                           : Colors.white.withValues(alpha: 0.08),
                     ),
                   ),
@@ -534,9 +535,9 @@ class _ChatScreenState extends State<ChatScreen>
                       decoration: BoxDecoration(
                         borderRadius: BorderRadius.circular(10),
                         color:
-                            const Color(0xFF00C896).withValues(alpha: 0.12),
+                            AppColors.healthy.withValues(alpha: 0.12),
                         border: Border.all(
-                            color: const Color(0xFF00C896)
+                            color: AppColors.healthy
                                 .withValues(alpha: 0.25)),
                       ),
                       child: Row(
@@ -544,7 +545,7 @@ class _ChatScreenState extends State<ChatScreen>
                         children: [
                           Icon(Icons.play_arrow_rounded,
                               size: 14,
-                              color: const Color(0xFF00C896)
+                              color: AppColors.healthy
                                   .withValues(alpha: 0.8)),
                           const SizedBox(width: 4),
                           Text(
@@ -552,7 +553,7 @@ class _ChatScreenState extends State<ChatScreen>
                             style: const TextStyle(
                               fontSize: 11,
                               fontWeight: FontWeight.w600,
-                              color: Color(0xFF00C896),
+                              color: AppColors.healthy,
                             ),
                           ),
                         ],
@@ -655,7 +656,7 @@ class _ChatScreenState extends State<ChatScreen>
           style: TextStyle(
             fontSize: 12,
             fontFamily: 'monospace',
-            color: const Color(0xFF00D4FF).withValues(alpha: 0.8),
+            color: AppColors.cyan.withValues(alpha: 0.8),
             backgroundColor: Colors.white.withValues(alpha: 0.05),
             height: 1.5,
           ),
@@ -720,7 +721,7 @@ class _ChatScreenState extends State<ChatScreen>
               style: TextStyle(
                 fontSize: 11,
                 fontFamily: 'monospace',
-                color: const Color(0xFF00D4FF).withValues(alpha: 0.7),
+                color: AppColors.cyan.withValues(alpha: 0.7),
                 height: 1.5,
               ),
             ),
@@ -766,8 +767,8 @@ class _ChatScreenState extends State<ChatScreen>
               shape: BoxShape.circle,
               gradient: LinearGradient(
                 colors: [
-                  const Color(0xFF7C4DFF).withValues(alpha: 0.35),
-                  const Color(0xFF1E5EFF).withValues(alpha: 0.25),
+                  AppColors.primary.withValues(alpha: 0.35),
+                  AppColors.primary.withValues(alpha: 0.25),
                 ],
               ),
             ),
@@ -803,7 +804,7 @@ class _ChatScreenState extends State<ChatScreen>
                       height: 6,
                       decoration: BoxDecoration(
                         shape: BoxShape.circle,
-                        color: const Color(0xFF7C4DFF)
+                        color: AppColors.primary
                             .withValues(alpha: 0.3 + alpha * 0.5),
                       ),
                     ),
@@ -849,9 +850,9 @@ class _ChatScreenState extends State<ChatScreen>
                   const EdgeInsets.symmetric(horizontal: 12, vertical: 8),
               decoration: BoxDecoration(
                 borderRadius: BorderRadius.circular(12),
-                color: const Color(0xFF7C4DFF).withValues(alpha: 0.10),
+                color: AppColors.primary.withValues(alpha: 0.10),
                 border: Border.all(
-                    color: const Color(0xFF7C4DFF).withValues(alpha: 0.20)),
+                    color: AppColors.primary.withValues(alpha: 0.20)),
               ),
               child: Text(
                 p,
@@ -877,7 +878,7 @@ class _ChatScreenState extends State<ChatScreen>
       padding: EdgeInsets.fromLTRB(
           20, 10, 20, MediaQuery.of(context).viewInsets.bottom + 16),
       decoration: BoxDecoration(
-        color: const Color(0xFF060A18).withValues(alpha: 0.85),
+        color: AppColors.canvas.withValues(alpha: 0.85),
         border: Border(
           top: BorderSide(color: Colors.white.withValues(alpha: 0.06)),
         ),
@@ -896,9 +897,9 @@ class _ChatScreenState extends State<ChatScreen>
                       horizontal: 12, vertical: 8),
                   decoration: BoxDecoration(
                     borderRadius: BorderRadius.circular(10),
-                    color: const Color(0xFFFF2D55).withValues(alpha: 0.10),
+                    color: AppColors.critical.withValues(alpha: 0.10),
                     border: Border.all(
-                        color: const Color(0xFFFF2D55)
+                        color: AppColors.critical
                             .withValues(alpha: 0.20)),
                   ),
                   child: const Text(
@@ -961,9 +962,9 @@ class _ChatScreenState extends State<ChatScreen>
                           ? null
                           : LinearGradient(
                               colors: [
-                                const Color(0xFF7C4DFF)
+                                AppColors.primary
                                     .withValues(alpha: 0.50),
-                                const Color(0xFF1E5EFF)
+                                AppColors.primary
                                     .withValues(alpha: 0.35),
                               ],
                             ),
@@ -973,7 +974,7 @@ class _ChatScreenState extends State<ChatScreen>
                       border: Border.all(
                         color: disabled
                             ? Colors.white.withValues(alpha: 0.06)
-                            : const Color(0xFF7C4DFF)
+                            : AppColors.primary
                                 .withValues(alpha: 0.25),
                       ),
                     ),
@@ -996,7 +997,7 @@ class _ChatScreenState extends State<ChatScreen>
     ScaffoldMessenger.of(context).showSnackBar(
       SnackBar(
         content: Text(msg),
-        backgroundColor: const Color(0xFF0A0E1F),
+        backgroundColor: AppColors.canvas,
         behavior: SnackBarBehavior.floating,
         shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12)),
       ),

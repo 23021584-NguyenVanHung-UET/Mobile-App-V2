@@ -370,3 +370,395 @@ Stack(
 - Nielsen Norman Group — *Glassmorphism: Definition and Best Practices*
 - Ramotion — *What is Glassmorphism: Principles, Practices & Examples*
 - Các phân tích xu hướng thiết kế 2025 (Adaptive Glass, Apple Liquid Glass)
+
+# Hệ thống Button — App SOC Navy + Glassmorphism
+
+> Hướng dẫn thiết kế nút cho app bảo mật (SIEM/SOAR/TI/EDR/WAF/NIPS/DLP) theo phong cách navy dark-first + glassmorphism.
+> Nguyên tắc xuyên suốt: **kính tối đa ở chỗ an toàn, đặc và rõ ở chỗ quan trọng** — nhìn vào là hiểu nút làm gì.
+
+---
+
+## 1. Triết lý: glass ở đâu, đặc ở đâu?
+
+Bạn muốn glassmorphism nhiều nhất có thể — hoàn toàn được, nhưng với app SOC có một ranh giới phải tôn trọng: **hành động càng hệ trọng, nút càng phải rõ ràng, không được mờ ảo.**
+
+Glass đẹp vì nó "lùi lại", hòa vào nền. Đó chính là lý do nó **không hợp** với nút mà người dùng buộc phải thấy ngay và không được bấm nhầm — như "Cô lập host", "Chặn IP", "Chạy playbook". Một nút "Block all traffic" mà mờ như sương thì đó là lỗi thiết kế, không phải phong cách.
+
+Quy tắc vàng:
+
+| Loại hành động | Kiểu nút | Glass? |
+|---|---|---|
+| Hành động chính của màn (1 nút/màn) | Primary đặc | ❌ Đặc, tương phản cao |
+| Hành động phá hủy / hệ trọng | Danger | ❌ Đặc + màu đỏ + xác nhận |
+| Hành động phụ trợ | Secondary | ✅ Glass |
+| Hành động nhẹ / tùy chọn | Ghost / Text | ✅ Trong suốt |
+| Icon nav / toolbar / close / refresh | Icon button | ✅ Glass |
+| Chuyển tab / lọc | Segmented / Chip | ✅ Glass |
+
+Diễn giải ngắn: **glass phủ ~70% số nút trong app** (phụ trợ, toolbar, lọc, nav) — đủ để "nhiều nhất có thể". Chỉ ~30% còn lại (primary + danger) là đặc, và đó đúng là những nút cần nổi bật nhất.
+
+Một lưu ý nền tảng: **glass chỉ "ra chất kính" khi có thứ gì đó phía sau để nhìn xuyên qua.** Nút glass đặt trên nền gradient/glow (màn marketing, header) sẽ lung linh; đặt trên surface đặc phẳng (`#0F1729`) thì gần như không thấy hiệu ứng — lúc đó dùng nền bán trong suốt thay vì blur thật (vừa đẹp hơn vừa nhẹ máy).
+
+---
+
+## 2. Phân cấp nút (5 cấp)
+
+### 2.1. Primary — nút chính (ĐẶC)
+
+Mỗi màn chỉ nên có **một** nút primary. Đây là hành động bạn muốn người dùng làm tiếp theo: "Tiếp tục", "Chạy truy vấn", "Lưu thay đổi".
+
+- Nền: đặc, màu xanh tương tác `#3B82F6` hoặc gradient navy `#2E6BE6 → #1E3A8A`.
+- Chữ: trắng `#FFFFFF`, weight 500.
+- Bo góc: 14–16px (đồng bộ với card).
+- Tuyệt đối **không glass** — nó phải là vật thể đặc, rõ, tương phản cao nhất màn hình.
+
+### 2.2. Secondary — nút phụ trợ (GLASS) ⭐
+
+Đây là "sân nhà" của glassmorphism. Các hành động đi kèm primary: "Hủy", "Xuất file", "Bộ lọc".
+
+- Nền: kính — `rgba(255,255,255,0.06)` + blur.
+- Viền: `rgba(255,255,255,0.16)`, dày 1px.
+- Chữ: `#E8EDF7`, weight 500.
+- Cùng kích thước/bo góc với primary để đặt cạnh nhau cân đối.
+
+### 2.3. Ghost / Text — nút nhẹ (TRONG SUỐT)
+
+Hành động ít quan trọng, không muốn hút mắt: "Bỏ qua", "Xem thêm", "Để sau".
+
+- Nền: trong suốt hoàn toàn.
+- Chữ: `#94A3B8` (hoặc `#3B82F6` nếu là link hành động).
+- Khi hover/nhấn: hiện nhẹ nền `rgba(255,255,255,0.04)`.
+
+### 2.4. Danger — nút phá hủy / hệ trọng (ĐẶC + ĐỎ + XÁC NHẬN)
+
+Nhóm quan trọng nhất với app SOC: "Cô lập host", "Chặn IP", "Xóa rule", "Quarantine file". Bấm nhầm là hậu quả thật.
+
+- Nền: đặc đỏ `#F43F5E` (hành động ngay), **hoặc** glass-viền-đỏ `rgba(244,63,94,0.12)` + viền `#F43F5E` cho bước đầu rồi mới hiện nút đỏ đặc khi xác nhận.
+- Luôn kèm **icon cảnh báo** + **bước xác nhận** (dialog/long-press/slide-to-confirm).
+- Không bao giờ để dạng glass mờ thuần — người dùng phải thấy ngay đây là hành động nguy hiểm.
+
+### 2.5. Icon button / Toolbar (GLASS)
+
+Nút tròn/vuông chỉ có icon: đóng (×), refresh, settings, thông báo, back. Ứng viên glass tuyệt vời.
+
+- Hình tròn `rgba(255,255,255,0.06)` + viền `rgba(255,255,255,0.14)` + blur.
+- Kích thước tối thiểu **44×44px** vùng chạm (xem mục 4).
+- **Bắt buộc** có `tooltip`/`aria-label` vì icon đứng một mình dễ gây mơ hồ.
+
+---
+
+## 3. Nội dung & icon — "nhìn vào là hiểu"
+
+Đây là phần bạn nhấn mạnh, và nó quan trọng ngang với màu sắc.
+
+### Nhãn (label)
+
+- **Bắt đầu bằng động từ, hướng hành động.** "Cô lập host" thay vì "Host". "Chạy truy vấn" thay vì "Truy vấn".
+- **Ngắn, 1–3 từ.** Nút không phải chỗ giải thích.
+- **Cụ thể, tránh mơ hồ.** Thay "OK" / "Gửi" bằng "Lưu thay đổi" / "Xác nhận chặn". Người dùng phải biết bấm xong sẽ ra cái gì.
+- **Sentence case**, không VIẾT HOA TOÀN BỘ, không Viết Hoa Mỗi Từ.
+- Nhãn phải khớp kết quả: nút ghi "Xóa" thì bấm xong phải xóa, không phải mở thêm menu.
+
+### Icon
+
+- **Ghép icon + chữ** cho các hành động hệ trọng hoặc dễ nhầm — icon củng cố nghĩa, mắt nhận ra nhanh hơn đọc chữ.
+- Icon đứng một mình **chỉ** dùng cho hành động phổ quát ai cũng hiểu (đóng, tìm kiếm, refresh) và **bắt buộc có tooltip**.
+- Icon nên khớp ngữ nghĩa SOC: khiên (bảo vệ), khiên-gạch-chéo (chặn), mắt (giám sát), tường lửa (WAF), tam giác cảnh báo (alert).
+- Một kích cỡ icon nhất quán: 18px trong nút thường, 20px cho nút lớn.
+
+### Thứ tự đọc
+
+Đặt nút primary ở vị trí mắt dừng lại cuối cùng (góc phải-dưới trên mobile), nút phụ/hủy bên trái. Đừng để hai nút đặc cạnh nhau cùng độ nổi — người dùng sẽ phân vân "bấm cái nào".
+
+---
+
+## 4. Kích thước & vùng chạm
+
+| Cỡ | Chiều cao | Padding ngang | Dùng cho |
+|---|---|---|---|
+| Large | 52–56px | 24px | Primary toàn chiều rộng, CTA |
+| Medium (mặc định) | 48px | 20px | Hầu hết nút |
+| Small | 40px | 14px | Trong toolbar, chip, list dày |
+
+- **Vùng chạm tối thiểu 44×44px** (chuẩn Apple HIG) — kể cả icon button nhỏ, vùng tap phải đủ 44px dù phần nhìn thấy nhỏ hơn.
+- Khoảng cách giữa hai nút ≥ 8px để tránh bấm nhầm.
+- Bo góc: 14–16px cho nút thường; bo tròn hoàn toàn (pill) cho chip/segmented.
+
+---
+
+## 5. Trạng thái nút (states)
+
+Mọi nút phải định nghĩa đủ các trạng thái — thiếu trạng thái là dấu hiệu app làm vội.
+
+| Trạng thái | Xử lý |
+|---|---|
+| Default | Như spec từng cấp ở mục 2 |
+| Hover (web/desktop) | Sáng nền/viền lên ~1 nấc; glass tăng opacity từ 0.06 → 0.10 |
+| Pressed | `scale(0.97–0.98)` + tối nhẹ; phản hồi tức thì |
+| Focused | **Focus ring** rõ (viền `#3B82F6` 2px) — bắt buộc cho accessibility |
+| Disabled | Opacity ~0.4, bỏ blur, con trỏ "không cho phép"; giữ nguyên kích thước |
+| Loading | Thay nhãn bằng spinner, **giữ nguyên kích thước nút** để layout không nhảy |
+
+Với app SOC: nút danger nên có thêm trạng thái **"đang xác nhận"** — sau lần bấm đầu, nút đổi nhãn ("Bấm lần nữa để chặn") hoặc hiện slider xác nhận, rồi mới thực thi.
+
+---
+
+## 6. Glassmorphism kỹ thuật cho nút
+
+### Hai cách dựng glass
+
+1. **Blur thật (`BackdropFilter`)** — khi nút nằm trên nền có họa tiết/gradient/ảnh. Cho hiệu ứng kính chuẩn nhất.
+2. **Bán trong suốt (không blur)** — khi nút nằm trên surface đặc phẳng. Chỉ cần `Colors.white.withOpacity(0.06)` + viền sáng. Nhẹ hơn nhiều và trông vẫn "glass" vì không có gì phía sau để mà làm mờ.
+
+### Lưu ý hiệu năng (rất quan trọng cho list dài)
+
+- **Đừng** bọc mỗi nút trong một danh sách cuộn bằng `BackdropFilter` — sẽ giật. Dùng cách 2 (bán trong suốt) cho nút trong list.
+- Nếu buộc phải blur nhiều nút glass cùng lúc, dùng `BackdropGroup` + `BackdropFilter.grouped` để engine gộp thành một thao tác blur.
+- Luôn bọc `BackdropFilter` trong `ClipRRect`, nếu không blur sẽ tràn ra ngoài hình nút.
+
+### Thông số glass khuyến nghị
+
+- Blur sigma: 8–12 cho nút.
+- Fill: `rgba(255,255,255,0.05–0.08)`.
+- Viền: `rgba(255,255,255,0.12–0.18)`, dày 1px.
+- Giữ độ trong suốt dưới 30–40% như chuẩn glassmorphism.
+
+---
+
+## 7. Code Flutter mẫu
+
+### Hằng số màu (dùng lại từ hệ màu app)
+
+```dart
+import 'package:flutter/material.dart';
+
+class AppColors {
+  static const canvas       = Color(0xFF0A0F1E);
+  static const surface      = Color(0xFF0F1729);
+  static const surfaceHigh  = Color(0xFF16203A);
+  static const navy         = Color(0xFF1E3A8A);
+  static const primary      = Color(0xFF3B82F6); // xanh tương tác
+  static const cyan         = Color(0xFF38BDF8);
+  static const textPrimary  = Color(0xFFE8EDF7);
+  static const textSecond   = Color(0xFF94A3B8);
+  static const textMuted    = Color(0xFF5B6B85);
+
+  // Severity (tách riêng vì là logic nghiệp vụ)
+  static const critical = Color(0xFFF43F5E);
+  static const high     = Color(0xFFFB923C);
+  static const medium   = Color(0xFFFBBF24);
+  static const low      = Color(0xFF38BDF8);
+  static const healthy  = Color(0xFF34D399);
+
+  // Glass
+  static final glassFill   = Colors.white.withOpacity(0.06);
+  static final glassBorder = Colors.white.withOpacity(0.16);
+}
+```
+
+### Nút Primary (đặc)
+
+```dart
+class PrimaryButton extends StatelessWidget {
+  final String label;
+  final IconData? icon;
+  final VoidCallback? onPressed;
+  const PrimaryButton({super.key, required this.label, this.icon, this.onPressed});
+
+  @override
+  Widget build(BuildContext context) {
+    return SizedBox(
+      height: 52,
+      child: ElevatedButton(
+        onPressed: onPressed,
+        style: ElevatedButton.styleFrom(
+          backgroundColor: AppColors.primary,
+          foregroundColor: Colors.white,
+          elevation: 0,
+          shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(14)),
+          textStyle: const TextStyle(fontSize: 16, fontWeight: FontWeight.w500),
+        ),
+        child: Row(
+          mainAxisSize: MainAxisSize.min,
+          children: [
+            if (icon != null) ...[Icon(icon, size: 20), const SizedBox(width: 8)],
+            Text(label),
+          ],
+        ),
+      ),
+    );
+  }
+}
+```
+
+### Nút Glass (secondary) — có blur thật
+
+```dart
+import 'dart:ui';
+
+class GlassButton extends StatelessWidget {
+  final String label;
+  final IconData? icon;
+  final VoidCallback? onPressed;
+  final double blur;
+  const GlassButton({
+    super.key,
+    required this.label,
+    this.icon,
+    this.onPressed,
+    this.blur = 10,
+  });
+
+  @override
+  Widget build(BuildContext context) {
+    return ClipRRect( // bắt buộc, để blur không tràn
+      borderRadius: BorderRadius.circular(14),
+      child: BackdropFilter(
+        filter: ImageFilter.blur(sigmaX: blur, sigmaY: blur),
+        child: Material(
+          color: AppColors.glassFill,
+          child: InkWell(
+            onTap: onPressed,
+            splashColor: Colors.white.withOpacity(0.08),
+            child: Container(
+              height: 48,
+              padding: const EdgeInsets.symmetric(horizontal: 20),
+              decoration: BoxDecoration(
+                borderRadius: BorderRadius.circular(14),
+                border: Border.all(color: AppColors.glassBorder, width: 1),
+              ),
+              child: Row(
+                mainAxisSize: MainAxisSize.min,
+                children: [
+                  if (icon != null) ...[
+                    Icon(icon, size: 18, color: AppColors.textPrimary),
+                    const SizedBox(width: 8),
+                  ],
+                  Text(label, style: const TextStyle(
+                    color: AppColors.textPrimary,
+                    fontSize: 15, fontWeight: FontWeight.w500,
+                  )),
+                ],
+              ),
+            ),
+          ),
+        ),
+      ),
+    );
+  }
+}
+```
+
+> Mẹo: trong list cuộn, thay phần `BackdropFilter` bằng `Container(color: AppColors.glassFill)` (bỏ blur) để khỏi giật — trên surface đặc trông vẫn ra "glass".
+
+### Nút Danger (đặc + xác nhận)
+
+```dart
+class DangerButton extends StatefulWidget {
+  final String label;             // vd: "Cô lập host"
+  final String confirmLabel;      // vd: "Bấm lần nữa để cô lập"
+  final VoidCallback onConfirmed;
+  const DangerButton({
+    super.key,
+    required this.label,
+    required this.confirmLabel,
+    required this.onConfirmed,
+  });
+
+  @override
+  State<DangerButton> createState() => _DangerButtonState();
+}
+
+class _DangerButtonState extends State<DangerButton> {
+  bool _arming = false;
+
+  @override
+  Widget build(BuildContext context) {
+    return SizedBox(
+      height: 48,
+      child: ElevatedButton.icon(
+        onPressed: () {
+          if (_arming) {
+            widget.onConfirmed();
+            setState(() => _arming = false);
+          } else {
+            setState(() => _arming = true);
+          }
+        },
+        icon: const Icon(Icons.warning_amber_rounded, size: 18),
+        label: Text(_arming ? widget.confirmLabel : widget.label),
+        style: ElevatedButton.styleFrom(
+          backgroundColor: _arming ? AppColors.critical
+                                   : AppColors.critical.withOpacity(0.85),
+          foregroundColor: Colors.white,
+          elevation: 0,
+          shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(14)),
+        ),
+      ),
+    );
+  }
+}
+```
+
+### Icon button glass
+
+```dart
+Widget glassIconButton(IconData icon, VoidCallback onTap, String tooltip) {
+  return Tooltip(
+    message: tooltip, // bắt buộc cho icon đứng một mình
+    child: ClipOval(
+      child: BackdropFilter(
+        filter: ImageFilter.blur(sigmaX: 10, sigmaY: 10),
+        child: Material(
+          color: AppColors.glassFill,
+          shape: CircleBorder(side: BorderSide(color: AppColors.glassBorder)),
+          child: InkWell(
+            onTap: onTap,
+            customBorder: const CircleBorder(),
+            child: SizedBox(
+              width: 44, height: 44, // vùng chạm tối thiểu
+              child: Icon(icon, size: 20, color: AppColors.textPrimary),
+            ),
+          ),
+        ),
+      ),
+    ),
+  );
+}
+```
+
+---
+
+## 8. Bảng tổng hợp nhanh
+
+| Cấp | Nền | Viền | Chữ | Glass? | Khi nào |
+|---|---|---|---|---|---|
+| Primary | `#3B82F6` đặc | — | trắng | ❌ | 1 hành động chính/màn |
+| Secondary | trắng 0.06 | trắng 0.16 | `#E8EDF7` | ✅ | phụ trợ |
+| Ghost/Text | trong suốt | — | `#94A3B8` | ✅ | tùy chọn nhẹ |
+| Danger | `#F43F5E` đặc | — | trắng | ❌ | phá hủy/hệ trọng |
+| Icon/Toolbar | trắng 0.06 | trắng 0.14 | `#E8EDF7` | ✅ | nav, close, refresh |
+
+---
+
+## 9. Checklist trước khi ship
+
+- [ ] Mỗi màn chỉ có **một** nút primary nổi bật nhất?
+- [ ] Nút danger (cô lập/chặn/xóa) là **đặc + đỏ + có bước xác nhận**, không phải glass mờ?
+- [ ] Nhãn bắt đầu bằng động từ, ngắn, cụ thể, sentence case?
+- [ ] Icon-only đều có tooltip/aria-label?
+- [ ] Vùng chạm ≥ 44×44px, khoảng cách giữa nút ≥ 8px?
+- [ ] Đủ 6 trạng thái: default / hover / pressed / focused / disabled / loading?
+- [ ] Focus ring rõ cho accessibility?
+- [ ] Nút glass trong list dùng bán-trong-suốt (không `BackdropFilter`) để tránh giật?
+- [ ] Mọi `BackdropFilter` đều bọc trong `ClipRRect`/`ClipOval`?
+- [ ] Độ trong suốt glass giữ dưới 30–40%?
+
+---
+
+## Nguồn tham khảo
+
+- Flutter API — `BackdropFilter`, `ImageFiltered`, `BackdropGroup`
+- Apple Human Interface Guidelines — vùng chạm tối thiểu 44pt
+- Nielsen Norman Group — *Glassmorphism: Definition and Best Practices*
+- Hệ màu navy + severity đã thống nhất ở các tài liệu trước của dự án

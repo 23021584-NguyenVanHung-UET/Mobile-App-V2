@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:go_router/go_router.dart';
 
 import '../../../../app/router/route_names.dart';
+import '../../../../shared/theme/app_colors.dart';
 import '../../../../shared/widgets/v2_bottom_navbar.dart';
 import '../../../../shared/widgets/v2_glass_card.dart';
 
@@ -13,8 +14,8 @@ class HomeScreen extends StatefulWidget {
 }
 
 class _HomeScreenState extends State<HomeScreen> with TickerProviderStateMixin {
-  static const _cyan = Color(0xFF00D4FF);
-  static const _blue = Color(0xFF1E5EFF);
+  static const _cyan = AppColors.cyan;
+  static const _blue = AppColors.primary;
 
   late final AnimationController _blobA;
   late final AnimationController _blobB;
@@ -115,7 +116,7 @@ class _HomeScreenState extends State<HomeScreen> with TickerProviderStateMixin {
 
   Widget _buildBackground() {
     return Container(
-      color: const Color(0xFF020610),
+      color: AppColors.canvas,
       child: AnimatedBuilder(
         animation: Listenable.merge([_blobA, _blobB, _blobC]),
         builder: (context, _) {
@@ -225,12 +226,12 @@ class _HomeScreenState extends State<HomeScreen> with TickerProviderStateMixin {
                 height: 16,
                 decoration: BoxDecoration(
                   shape: BoxShape.circle,
-                  color: const Color(0xFFFF2D55),
+                  color: AppColors.critical,
                   border:
                       Border.all(color: const Color(0xFF060E26), width: 1.5),
                   boxShadow: [
                     BoxShadow(
-                      color: const Color(0xFFFF2D55).withValues(alpha: 0.4),
+                      color: AppColors.critical.withValues(alpha: 0.4),
                       blurRadius: 6,
                     ),
                   ],
@@ -261,7 +262,7 @@ class _HomeScreenState extends State<HomeScreen> with TickerProviderStateMixin {
               end: Alignment.bottomRight,
               colors: [
                 _blue.withValues(alpha: 0.4),
-                const Color(0xFF7C4DFF).withValues(alpha: 0.3),
+                AppColors.primary.withValues(alpha: 0.3),
               ],
             ),
             border: Border.all(
@@ -337,7 +338,7 @@ class _HomeScreenState extends State<HomeScreen> with TickerProviderStateMixin {
   // ── 2. Status Banner ───────────────────────────────────────────────
 
   Widget _buildStatusBanner() {
-    const alertRed = Color(0xFFFF2D55);
+    const alertRed = AppColors.critical;
 
     return GestureDetector(
       onTap: () {},
@@ -438,7 +439,7 @@ class _HomeScreenState extends State<HomeScreen> with TickerProviderStateMixin {
                 value: '1,248',
                 label: 'Alerts (SIEM)',
                 sub: '+18% vs yesterday',
-                subColor: const Color(0xFFFF334B),
+                subColor: AppColors.critical,
               ),
             ),
             const SizedBox(width: 10),
@@ -447,7 +448,7 @@ class _HomeScreenState extends State<HomeScreen> with TickerProviderStateMixin {
                 value: '37',
                 label: 'Playbooks (SOAR)',
                 sub: '94% success',
-                subColor: const Color(0xFF00C896),
+                subColor: AppColors.healthy,
               ),
             ),
           ],
@@ -469,7 +470,7 @@ class _HomeScreenState extends State<HomeScreen> with TickerProviderStateMixin {
                 value: '99.2%',
                 label: 'Endpoints (EDR)',
                 sub: '4 to review',
-                subColor: const Color(0xFFFFA800),
+                subColor: AppColors.high,
               ),
             ),
           ],
@@ -528,27 +529,27 @@ class _HomeScreenState extends State<HomeScreen> with TickerProviderStateMixin {
         'SIEM',
         'Search · Dashboards',
         Icons.shield_outlined,
-        const Color(0xFF1E5EFF),
+        AppColors.primary,
         '1,248 alerts',
-        const Color(0xFFFF334B),
+        AppColors.critical,
         RoutePaths.siemDashboard,
       ),
       (
         'SOAR',
         'Playbooks · Cases',
         Icons.auto_fix_high_rounded,
-        const Color(0xFF7C4DFF),
+        AppColors.primary,
         '3 pending',
-        const Color(0xFFFFA800),
+        AppColors.high,
         RoutePaths.soarHome,
       ),
       (
         'Threat Intel',
         'IoC · Feeds · Reports',
         Icons.travel_explore_rounded,
-        const Color(0xFF00D4FF),
+        AppColors.cyan,
         '512 new',
-        const Color(0xFF00D4FF),
+        AppColors.cyan,
         RoutePaths.topology,
       ),
       (
@@ -557,7 +558,7 @@ class _HomeScreenState extends State<HomeScreen> with TickerProviderStateMixin {
         Icons.devices_rounded,
         const Color(0xFFFF6B35),
         '4 to review',
-        const Color(0xFFFFA800),
+        AppColors.high,
         RoutePaths.topology,
       ),
       (
@@ -566,16 +567,16 @@ class _HomeScreenState extends State<HomeScreen> with TickerProviderStateMixin {
         Icons.router_rounded,
         const Color(0xFFFF8A00),
         'Normal',
-        const Color(0xFF00C896),
+        AppColors.healthy,
         RoutePaths.topology,
       ),
       (
         'WAF',
         'Web · Requests',
         Icons.language_rounded,
-        const Color(0xFF00C896),
+        AppColors.healthy,
         '2 blocked',
-        const Color(0xFFFFA800),
+        AppColors.high,
         RoutePaths.wafDashboard,
       ),
       (
@@ -584,7 +585,7 @@ class _HomeScreenState extends State<HomeScreen> with TickerProviderStateMixin {
         Icons.lock_outline_rounded,
         const Color(0xFFFFB020),
         'No violations',
-        const Color(0xFF00C896),
+        AppColors.healthy,
         RoutePaths.topology,
       ),
       (
@@ -702,25 +703,25 @@ class _HomeScreenState extends State<HomeScreen> with TickerProviderStateMixin {
   Widget _buildRecentAlerts() {
     const alerts = <(Color, String, String, String)>[
       (
-        Color(0xFFFF334B),
+        AppColors.critical,
         'Ransomware behavior detected',
         'EDR · HOST-DC-01',
         '2m ago',
       ),
       (
-        Color(0xFFFF334B),
+        AppColors.critical,
         'Lateral movement — SMB',
         'SIEM · 10.0.1.44',
         '11m ago',
       ),
       (
-        Color(0xFFFFA800),
+        AppColors.high,
         'SQL injection attempt blocked',
         'WAF · api.example.com',
         '34m ago',
       ),
       (
-        Color(0xFF00D4FF),
+        AppColors.cyan,
         'New IoC matched — C2 domain',
         'TI · Matched 3 hosts',
         '1h ago',
@@ -739,7 +740,7 @@ class _HomeScreenState extends State<HomeScreen> with TickerProviderStateMixin {
   }
 
   Widget _alertRow(Color color, String title, String source, String time) {
-    final isCritical = color == const Color(0xFFFF334B);
+    final isCritical = color == AppColors.critical;
 
     return V2GlassCard(
       padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 12),

@@ -1,6 +1,7 @@
 import 'dart:async';
 import 'dart:ui';
 import 'package:flutter/material.dart';
+import '../../../../shared/theme/app_colors.dart';
 import 'package:flutter/services.dart';
 import 'package:go_router/go_router.dart';
 
@@ -157,7 +158,7 @@ class _MfaScreenState extends State<MfaScreen> with TickerProviderStateMixin {
 
   Widget _buildBackground() {
     return Container(
-      color: const Color(0xFF020610),
+      color: AppColors.canvas,
       child: AnimatedBuilder(
         animation: Listenable.merge([_blobA, _blobB, _blobC]),
         builder: (context, _) {
@@ -269,13 +270,13 @@ class _MfaScreenState extends State<MfaScreen> with TickerProviderStateMixin {
           shape: BoxShape.circle,
           boxShadow: [
             BoxShadow(
-              color: const Color(0xFF00D4FF)
+              color: AppColors.cyan
                   .withValues(alpha: 0.25 * _glowPulse.value),
               blurRadius: 40,
               spreadRadius: 8,
             ),
             BoxShadow(
-              color: const Color(0xFF1E5EFF)
+              color: AppColors.primary
                   .withValues(alpha: 0.15 * _glowPulse.value),
               blurRadius: 60,
               spreadRadius: 12,
@@ -289,18 +290,18 @@ class _MfaScreenState extends State<MfaScreen> with TickerProviderStateMixin {
               begin: const Alignment(-0.8, -0.8),
               end: const Alignment(0.8, 0.8),
               colors: [
-                const Color(0xFF00D4FF).withValues(alpha: 0.15),
-                const Color(0xFF1E5EFF).withValues(alpha: 0.08),
+                AppColors.cyan.withValues(alpha: 0.15),
+                AppColors.primary.withValues(alpha: 0.08),
               ],
             ),
             border: Border.all(
-              color: const Color(0xFF00D4FF).withValues(alpha: 0.3),
+              color: AppColors.cyan.withValues(alpha: 0.3),
               width: 1.5,
             ),
           ),
           child: const Icon(
             Icons.shield_outlined,
-            color: Color(0xFF00D4FF),
+            color: AppColors.cyan,
             size: 36,
           ),
         ),
@@ -388,7 +389,7 @@ class _MfaScreenState extends State<MfaScreen> with TickerProviderStateMixin {
   }
 
   Widget _buildSingleBox(String digit, bool isFilled, bool isFocused) {
-    const cyanAccent = Color(0xFF00D4FF);
+    const cyanAccent = AppColors.cyan;
     final borderColor = isFilled
         ? cyanAccent.withValues(alpha: 0.5)
         : isFocused
@@ -467,7 +468,7 @@ class _MfaScreenState extends State<MfaScreen> with TickerProviderStateMixin {
   Widget _buildTimerCard() {
     return V2GlassCard(
       borderRadius: 22,
-      glowColor: const Color(0xFF00D4FF),
+      glowColor: AppColors.cyan,
       padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 14),
           child: Row(
             children: [
@@ -510,7 +511,7 @@ class _MfaScreenState extends State<MfaScreen> with TickerProviderStateMixin {
                   ),
                   child: Icon(
                     Icons.refresh_rounded,
-                    color: const Color(0xFF00D4FF).withValues(alpha: 0.7),
+                    color: AppColors.cyan.withValues(alpha: 0.7),
                     size: 18,
                   ),
                 ),
@@ -530,12 +531,12 @@ class _MfaScreenState extends State<MfaScreen> with TickerProviderStateMixin {
           begin: const Alignment(-0.8, -0.8),
           end: const Alignment(0.8, 0.8),
           colors: [
-            const Color(0xFF00D4FF).withValues(alpha: 0.15),
-            const Color(0xFF1E5EFF).withValues(alpha: 0.08),
+            AppColors.cyan.withValues(alpha: 0.15),
+            AppColors.primary.withValues(alpha: 0.08),
           ],
         ),
         border: Border.all(
-          color: const Color(0xFF00D4FF).withValues(alpha: 0.2),
+          color: AppColors.cyan.withValues(alpha: 0.2),
         ),
       ),
       child: Center(
@@ -544,7 +545,7 @@ class _MfaScreenState extends State<MfaScreen> with TickerProviderStateMixin {
           style: const TextStyle(
             fontSize: 14,
             fontWeight: FontWeight.w700,
-            color: Color(0xFF00D4FF),
+            color: AppColors.cyan,
           ),
         ),
       ),
@@ -574,18 +575,18 @@ class _MfaScreenState extends State<MfaScreen> with TickerProviderStateMixin {
                   begin: Alignment(-1.0, -0.8),
                   end: Alignment(0.8, 1.0),
                   colors: [
-                    Color(0xFF00D4FF),
-                    Color(0xFF1E5EFF),
+                    AppColors.cyan,
+                    AppColors.primary,
                   ],
                 ),
                 boxShadow: [
                   BoxShadow(
-                    color: const Color(0xFF00D4FF).withValues(alpha: 0.35),
+                    color: AppColors.cyan.withValues(alpha: 0.35),
                     blurRadius: 24,
                     offset: const Offset(0, 6),
                   ),
                   BoxShadow(
-                    color: const Color(0xFF1E5EFF).withValues(alpha: 0.15),
+                    color: AppColors.primary.withValues(alpha: 0.15),
                     blurRadius: 8,
                     offset: const Offset(0, 1),
                   ),
@@ -638,7 +639,7 @@ class _MfaScreenState extends State<MfaScreen> with TickerProviderStateMixin {
             style: TextStyle(
               fontSize: 13,
               fontWeight: FontWeight.w500,
-              color: const Color(0xFF00D4FF).withValues(alpha: 0.8),
+              color: AppColors.cyan.withValues(alpha: 0.8),
             ),
           ),
         ),

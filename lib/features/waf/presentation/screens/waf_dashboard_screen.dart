@@ -1,6 +1,7 @@
 import 'dart:math';
 
 import 'package:flutter/material.dart';
+import '../../../../shared/theme/app_colors.dart';
 import 'package:go_router/go_router.dart';
 
 import '../../../../shared/widgets/v2_glass_card.dart';
@@ -8,13 +9,13 @@ import '../../../../shared/widgets/v2_glass_card.dart';
 // ── Chart colors ────────────────────────────────────────────────────
 
 const _kColors = [
-  Color(0xFF1E5EFF),
-  Color(0xFF00D4FF),
-  Color(0xFF7C4DFF),
-  Color(0xFFFFA800),
+  AppColors.primary,
+  AppColors.cyan,
+  AppColors.primary,
+  AppColors.high,
   Color(0xFFFF6B35),
-  Color(0xFF00C896),
-  Color(0xFFFF334B),
+  AppColors.healthy,
+  AppColors.critical,
   Color(0xFF8B95FF),
   Color(0xFFFFB020),
   Color(0xFFFF8A00),
@@ -162,7 +163,7 @@ class _WafDashboardScreenState extends State<WafDashboardScreen>
 
   Widget _buildBackground() {
     return Container(
-      color: const Color(0xFF020610),
+      color: AppColors.canvas,
       child: AnimatedBuilder(
         animation: Listenable.merge([_blobA, _blobB, _blobC]),
         builder: (context, _) {
@@ -272,9 +273,9 @@ class _WafDashboardScreenState extends State<WafDashboardScreen>
             padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 5),
             decoration: BoxDecoration(
               borderRadius: BorderRadius.circular(10),
-              color: const Color(0xFF00C896).withValues(alpha: 0.15),
+              color: AppColors.healthy.withValues(alpha: 0.15),
               border: Border.all(
-                color: const Color(0xFF00C896).withValues(alpha: 0.30),
+                color: AppColors.healthy.withValues(alpha: 0.30),
               ),
             ),
             child: const Text(
@@ -282,7 +283,7 @@ class _WafDashboardScreenState extends State<WafDashboardScreen>
               style: TextStyle(
                 fontSize: 12,
                 fontWeight: FontWeight.w800,
-                color: Color(0xFF00C896),
+                color: AppColors.healthy,
               ),
             ),
           ),
@@ -334,7 +335,7 @@ class _WafDashboardScreenState extends State<WafDashboardScreen>
           width: 3,
           height: 14,
           decoration: BoxDecoration(
-            color: const Color(0xFF00D4FF),
+            color: AppColors.cyan,
             borderRadius: BorderRadius.circular(2),
           ),
         ),
@@ -365,7 +366,7 @@ class _WafDashboardScreenState extends State<WafDashboardScreen>
                 'Total Events',
                 'Last 24h',
                 Icons.shield_outlined,
-                const Color(0xFF1E5EFF),
+                AppColors.primary,
               ),
             ),
             const SizedBox(width: 10),
@@ -375,7 +376,7 @@ class _WafDashboardScreenState extends State<WafDashboardScreen>
                 'Blocked',
                 'All mitigated',
                 Icons.block_rounded,
-                const Color(0xFF00C896),
+                AppColors.healthy,
               ),
             ),
           ],
@@ -389,7 +390,7 @@ class _WafDashboardScreenState extends State<WafDashboardScreen>
                 'Attack Types',
                 'Detected',
                 Icons.category_rounded,
-                const Color(0xFFFFA800),
+                AppColors.high,
               ),
             ),
             const SizedBox(width: 10),
@@ -399,7 +400,7 @@ class _WafDashboardScreenState extends State<WafDashboardScreen>
                 'Source IPs',
                 'Unique attackers',
                 Icons.language_rounded,
-                const Color(0xFFFF334B),
+                AppColors.critical,
               ),
             ),
           ],

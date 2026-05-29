@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:go_router/go_router.dart';
 
 import '../../../../app/router/route_names.dart';
+import '../../../../shared/theme/app_colors.dart';
 import '../../../../shared/widgets/v2_bottom_navbar.dart';
 import '../../../../shared/widgets/v2_glass_card.dart';
 
@@ -46,9 +47,9 @@ class TaskItem {
 }
 
 Color priorityColor(TaskPriority p) => switch (p) {
-      TaskPriority.p1 => const Color(0xFFFF2D55),
-      TaskPriority.p2 => const Color(0xFFFF6B35),
-      TaskPriority.p3 => const Color(0xFFFFA800),
+      TaskPriority.p1 => AppColors.critical,
+      TaskPriority.p2 => AppColors.high,
+      TaskPriority.p3 => AppColors.medium,
     };
 
 String priorityLabel(TaskPriority p) => switch (p) {
@@ -58,9 +59,9 @@ String priorityLabel(TaskPriority p) => switch (p) {
     };
 
 Color workflowColor(TaskWorkflow w) => switch (w) {
-      TaskWorkflow.open => const Color(0xFF8B95FF),
-      TaskWorkflow.inProgress => const Color(0xFFFFA800),
-      TaskWorkflow.resolved => const Color(0xFF00C896),
+      TaskWorkflow.open => AppColors.primary,
+      TaskWorkflow.inProgress => AppColors.high,
+      TaskWorkflow.resolved => AppColors.healthy,
     };
 
 String workflowLabel(TaskWorkflow w) => switch (w) {
@@ -220,8 +221,8 @@ class TasksScreen extends StatefulWidget {
 
 class _TasksScreenState extends State<TasksScreen>
     with TickerProviderStateMixin {
-  static const _cyan = Color(0xFF00D4FF);
-  static const _blue = Color(0xFF1E5EFF);
+  static const _cyan = AppColors.cyan;
+  static const _blue = AppColors.primary;
 
   final _filters = ['All', 'My Tasks', 'Overdue', 'Breaching'];
   int _activeFilter = 0;
@@ -342,7 +343,7 @@ class _TasksScreenState extends State<TasksScreen>
 
   Widget _buildBackground() {
     return Container(
-      color: const Color(0xFF020610),
+      color: AppColors.canvas,
       child: AnimatedBuilder(
         animation: Listenable.merge([_blobA, _blobB, _blobC]),
         builder: (context, _) {
@@ -428,7 +429,7 @@ class _TasksScreenState extends State<TasksScreen>
               padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 3),
               decoration: BoxDecoration(
                 borderRadius: BorderRadius.circular(10),
-                color: const Color(0xFFFF2D55).withValues(alpha: 0.20),
+                color: AppColors.critical.withValues(alpha: 0.20),
               ),
               child: Row(
                 mainAxisSize: MainAxisSize.min,
@@ -476,9 +477,9 @@ class _TasksScreenState extends State<TasksScreen>
           final label = _filters[i];
           final selected = _activeFilter == i;
           final color = i == 2
-              ? const Color(0xFFFF2D55)
+              ? AppColors.critical
               : i == 3
-                  ? const Color(0xFFFFA800)
+                  ? AppColors.high
                   : _cyan;
           return GestureDetector(
             onTap: () => setState(() => _activeFilter = i),
@@ -546,10 +547,10 @@ class _TasksScreenState extends State<TasksScreen>
     final pColor = priorityColor(task.priority);
     final wColor = workflowColor(task.workflow);
     final slaColor = task.isOverdue
-        ? const Color(0xFFFF2D55)
+        ? AppColors.critical
         : task.slaPct >= 0.80
-            ? const Color(0xFFFFA800)
-            : const Color(0xFF00C896);
+            ? AppColors.high
+            : AppColors.healthy;
     final checkedCount = task.checklist.where((c) => c.$2).length;
 
     return GestureDetector(

@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import '../../../../shared/theme/app_colors.dart';
 import 'package:go_router/go_router.dart';
 
 import '../../../../shared/widgets/v2_glass_card.dart';
@@ -81,7 +82,7 @@ class _SoarEngineScreenState extends State<SoarEngineScreen>
 
   Widget _buildBackground() {
     return Container(
-      color: const Color(0xFF020610),
+      color: AppColors.canvas,
       child: AnimatedBuilder(
         animation: Listenable.merge([_blobA, _blobB, _blobC]),
         builder: (context, _) {
@@ -200,7 +201,7 @@ class _SoarEngineScreenState extends State<SoarEngineScreen>
           width: 3,
           height: 14,
           decoration: BoxDecoration(
-            color: const Color(0xFF00D4FF),
+            color: AppColors.cyan,
             borderRadius: BorderRadius.circular(2),
           ),
         ),
@@ -223,7 +224,7 @@ class _SoarEngineScreenState extends State<SoarEngineScreen>
   Widget _buildEngineCard() {
     return V2GlassCard(
       padding: const EdgeInsets.all(16),
-      glowColor: const Color(0xFF00C896),
+      glowColor: AppColors.healthy,
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
@@ -233,14 +234,14 @@ class _SoarEngineScreenState extends State<SoarEngineScreen>
                 padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 3),
                 decoration: BoxDecoration(
                   borderRadius: BorderRadius.circular(6),
-                  color: const Color(0xFF00C896).withValues(alpha: 0.15),
+                  color: AppColors.healthy.withValues(alpha: 0.15),
                 ),
                 child: const Text(
                   'SOAR · ENGINE',
                   style: TextStyle(
                     fontSize: 9,
                     fontWeight: FontWeight.w700,
-                    color: Color(0xFF00C896),
+                    color: AppColors.healthy,
                     letterSpacing: 0.5,
                   ),
                 ),
@@ -281,7 +282,7 @@ class _SoarEngineScreenState extends State<SoarEngineScreen>
                           height: 6,
                           decoration: const BoxDecoration(
                             shape: BoxShape.circle,
-                            color: Color(0xFF00C896),
+                            color: AppColors.healthy,
                           ),
                         ),
                         const SizedBox(width: 6),
@@ -311,7 +312,7 @@ class _SoarEngineScreenState extends State<SoarEngineScreen>
           const SizedBox(height: 16),
           Row(
             children: [
-              _miniInfo('DISPATCHER', 'RUNNING', const Color(0xFF00C896)),
+              _miniInfo('DISPATCHER', 'RUNNING', AppColors.healthy),
               const SizedBox(width: 20),
               _miniInfo('WORKERS', '4', Colors.white),
             ],
@@ -359,12 +360,12 @@ class _SoarEngineScreenState extends State<SoarEngineScreen>
 
   Widget _buildStatsGrid() {
     const stats = <(String, String, Color)>[
-      ('EXECUTED', '48', Color(0xFF1E5EFF)),
-      ('SUCCESS', '42', Color(0xFF00C896)),
-      ('FAILED', '6', Color(0xFFFF2D55)),
-      ('DEDUPED', '34', Color(0xFF7C4DFF)),
-      ('AVG TIME', '40.0s', Color(0xFF00D4FF)),
-      ('FAIL RATE', '13%', Color(0xFFFFA800)),
+      ('EXECUTED', '48', AppColors.primary),
+      ('SUCCESS', '42', AppColors.healthy),
+      ('FAILED', '6', AppColors.critical),
+      ('DEDUPED', '34', AppColors.primary),
+      ('AVG TIME', '40.0s', AppColors.cyan),
+      ('FAIL RATE', '13%', AppColors.high),
     ];
 
     return V2GlassCard(
@@ -438,9 +439,9 @@ class _SoarEngineScreenState extends State<SoarEngineScreen>
 
   Widget _buildQueueBars() {
     const queues = <(String, int, Color)>[
-      ('HIGH', 0, Color(0xFFFF2D55)),
-      ('NORMAL', 0, Color(0xFFFFA800)),
-      ('LOW', 0, Color(0xFF00D4FF)),
+      ('HIGH', 0, AppColors.critical),
+      ('NORMAL', 0, AppColors.high),
+      ('LOW', 0, AppColors.cyan),
     ];
 
     return V2GlassCard(
@@ -520,9 +521,9 @@ class _SoarEngineScreenState extends State<SoarEngineScreen>
             height: 32,
             decoration: BoxDecoration(
               shape: BoxShape.circle,
-              color: const Color(0xFF1E5EFF).withValues(alpha: 0.12),
+              color: AppColors.primary.withValues(alpha: 0.12),
               border: Border.all(
-                  color: const Color(0xFF1E5EFF).withValues(alpha: 0.25)),
+                  color: AppColors.primary.withValues(alpha: 0.25)),
             ),
             child: const Icon(Icons.memory_rounded,
                 size: 16, color: Color(0xFF93C5FD)),

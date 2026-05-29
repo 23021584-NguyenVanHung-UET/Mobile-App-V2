@@ -2,6 +2,7 @@ import 'dart:math';
 import 'dart:ui';
 
 import 'package:flutter/material.dart';
+import '../../../../shared/theme/app_colors.dart';
 import 'package:go_router/go_router.dart';
 
 import '../../../../app/router/route_names.dart';
@@ -42,8 +43,8 @@ class _TopologyScreenState extends State<TopologyScreen>
     with TickerProviderStateMixin {
   static const _siemR = 36.0;
   static const _nodeR = 28.0;
-  static const _cyan = Color(0xFF00D4FF);
-  static const _blue = Color(0xFF1E5EFF);
+  static const _cyan = AppColors.cyan;
+  static const _blue = AppColors.primary;
 
   // Star topology: every satellite → SIEM (index 0)
   static const _starEdges = [
@@ -66,13 +67,13 @@ class _TopologyScreenState extends State<TopologyScreen>
     const startAngle = -pi / 2;
 
     final specs = <(String, IconData, Color)>[
-      ('SOAR', Icons.auto_fix_high_rounded, const Color(0xFF7C4DFF)),
-      ('WAF', Icons.language_rounded, const Color(0xFF00C896)),
+      ('SOAR', Icons.auto_fix_high_rounded, AppColors.primary),
+      ('WAF', Icons.language_rounded, AppColors.healthy),
       ('EDR', Icons.devices_rounded, const Color(0xFFFF6B35)),
-      ('TI', Icons.travel_explore_rounded, const Color(0xFF00D4FF)),
+      ('TI', Icons.travel_explore_rounded, AppColors.cyan),
       ('NIPS', Icons.router_rounded, const Color(0xFFFF8A00)),
       ('DLP', Icons.lock_outline_rounded, const Color(0xFFFFB020)),
-      ('PAM', Icons.monitor_heart_outlined, const Color(0xFFFF334B)),
+      ('PAM', Icons.monitor_heart_outlined, AppColors.critical),
     ];
 
     final satellites = <_NodeData>[];
@@ -210,7 +211,7 @@ class _TopologyScreenState extends State<TopologyScreen>
 
   Widget _buildBackground() {
     return Container(
-      color: const Color(0xFF020610),
+      color: AppColors.canvas,
       child: AnimatedBuilder(
         animation: Listenable.merge([_blobA, _blobB, _blobC]),
         builder: (context, _) {
@@ -336,10 +337,10 @@ class _TopologyScreenState extends State<TopologyScreen>
           height: 6,
           decoration: BoxDecoration(
             shape: BoxShape.circle,
-            color: const Color(0xFF00C896),
+            color: AppColors.healthy,
             boxShadow: [
               BoxShadow(
-                color: const Color(0xFF00C896).withValues(alpha: 0.6),
+                color: AppColors.healthy.withValues(alpha: 0.6),
                 blurRadius: 6,
               ),
             ],
@@ -351,7 +352,7 @@ class _TopologyScreenState extends State<TopologyScreen>
           style: TextStyle(
             fontSize: 10,
             fontWeight: FontWeight.w600,
-            color: Color(0xFF00C896),
+            color: AppColors.healthy,
             letterSpacing: 1.5,
           ),
         ),

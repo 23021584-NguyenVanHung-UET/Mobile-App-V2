@@ -1,6 +1,7 @@
 import 'dart:math';
 
 import 'package:flutter/material.dart';
+import '../../../../shared/theme/app_colors.dart';
 import 'package:go_router/go_router.dart';
 
 import '../../../../shared/widgets/v2_glass_card.dart';
@@ -172,7 +173,7 @@ class _SoarAnalyticsScreenState extends State<SoarAnalyticsScreen>
 
   Widget _buildBackground() {
     return Container(
-      color: const Color(0xFF020610),
+      color: AppColors.canvas,
       child: AnimatedBuilder(
         animation: Listenable.merge([_blobA, _blobB, _blobC]),
         builder: (context, _) {
@@ -254,7 +255,7 @@ class _SoarAnalyticsScreenState extends State<SoarAnalyticsScreen>
             padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 3),
             decoration: BoxDecoration(
               borderRadius: BorderRadius.circular(10),
-              color: const Color(0xFF7C4DFF).withValues(alpha: 0.20),
+              color: AppColors.primary.withValues(alpha: 0.20),
             ),
             child: const Text(
               'Top 10',
@@ -289,11 +290,11 @@ class _SoarAnalyticsScreenState extends State<SoarAnalyticsScreen>
               decoration: BoxDecoration(
                 borderRadius: BorderRadius.circular(17),
                 color: selected
-                    ? const Color(0xFF7C4DFF).withValues(alpha: 0.20)
+                    ? AppColors.primary.withValues(alpha: 0.20)
                     : Colors.white.withValues(alpha: 0.05),
                 border: Border.all(
                   color: selected
-                      ? const Color(0xFF7C4DFF).withValues(alpha: 0.40)
+                      ? AppColors.primary.withValues(alpha: 0.40)
                       : Colors.white.withValues(alpha: 0.08),
                 ),
               ),
@@ -343,10 +344,10 @@ class _SoarAnalyticsScreenState extends State<SoarAnalyticsScreen>
 
   Widget _sourceIpCard(_SourceIp ip) {
     final color = ip.successRate >= 0.95
-        ? const Color(0xFF00C896)
+        ? AppColors.healthy
         : ip.successRate >= 0.90
-            ? const Color(0xFFFFA800)
-            : const Color(0xFFFF2D55);
+            ? AppColors.high
+            : AppColors.critical;
 
     return V2GlassCard(
       padding: const EdgeInsets.all(14),
@@ -402,27 +403,27 @@ class _SoarAnalyticsScreenState extends State<SoarAnalyticsScreen>
                 Row(
                   children: [
                     Icon(Icons.check_rounded,
-                        size: 12, color: const Color(0xFF00C896)),
+                        size: 12, color: AppColors.healthy),
                     const SizedBox(width: 3),
                     Text(
                       '${ip.success}',
                       style: const TextStyle(
                         fontSize: 11,
                         fontWeight: FontWeight.w600,
-                        color: Color(0xFF00C896),
+                        color: AppColors.healthy,
                       ),
                     ),
                     if (ip.failed > 0) ...[
                       const SizedBox(width: 12),
                       Icon(Icons.close_rounded,
-                          size: 12, color: const Color(0xFFFF2D55)),
+                          size: 12, color: AppColors.critical),
                       const SizedBox(width: 3),
                       Text(
                         '${ip.failed}',
                         style: const TextStyle(
                           fontSize: 11,
                           fontWeight: FontWeight.w600,
-                          color: Color(0xFFFF2D55),
+                          color: AppColors.critical,
                         ),
                       ),
                     ],
@@ -465,7 +466,7 @@ class _SoarAnalyticsScreenState extends State<SoarAnalyticsScreen>
                 height: 32,
                 decoration: BoxDecoration(
                   borderRadius: BorderRadius.circular(8),
-                  color: const Color(0xFF1E5EFF).withValues(alpha: 0.12),
+                  color: AppColors.primary.withValues(alpha: 0.12),
                 ),
                 child: const Icon(Icons.bolt_rounded,
                     size: 16, color: Color(0xFF93C5FD)),
@@ -501,12 +502,12 @@ class _SoarAnalyticsScreenState extends State<SoarAnalyticsScreen>
                 children: [
                   Expanded(
                     flex: a.successful,
-                    child: Container(color: const Color(0xFF00C896)),
+                    child: Container(color: AppColors.healthy),
                   ),
                   if (a.failed > 0)
                     Expanded(
                       flex: a.failed,
-                      child: Container(color: const Color(0xFFFF2D55)),
+                      child: Container(color: AppColors.critical),
                     ),
                   if (a.notExecuted > 0)
                     Expanded(
@@ -522,10 +523,10 @@ class _SoarAnalyticsScreenState extends State<SoarAnalyticsScreen>
           Row(
             children: [
               _actionStat(Icons.check_rounded, '${a.successful}',
-                  const Color(0xFF00C896)),
+                  AppColors.healthy),
               const SizedBox(width: 14),
               _actionStat(Icons.close_rounded, '${a.failed}',
-                  const Color(0xFFFF2D55)),
+                  AppColors.critical),
               const SizedBox(width: 14),
               _actionStat(Icons.remove_circle_outline_rounded,
                   '${a.notExecuted}', Colors.white.withValues(alpha: 0.30)),
@@ -570,10 +571,10 @@ class _SoarAnalyticsScreenState extends State<SoarAnalyticsScreen>
 
   Widget _playbookCard(_PlaybookItem p) {
     final color = p.successRate >= 0.90
-        ? const Color(0xFF00C896)
+        ? AppColors.healthy
         : p.successRate >= 0.80
-            ? const Color(0xFFFFA800)
-            : const Color(0xFFFF2D55);
+            ? AppColors.high
+            : AppColors.critical;
 
     return V2GlassCard(
       padding: const EdgeInsets.all(14),
